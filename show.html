@@ -330,13 +330,13 @@ function buildGoalTimeline(match){
     const teamAColor=getTeamJerseyColor(match,'A');
     const teamBColor=getTeamJerseyColor(match,'B');
 
-    // 只有球队颜色为纯白色时，才给球队名称添加极细黑色描边
+    // 只有球队颜色为纯白色时，才添加0.35px黑色细描边
     const teamAOutline=teamAColor.toLowerCase()==='#ffffff'
-        ?'-webkit-text-stroke:0.25px #222;paint-order:stroke fill;'
+        ?'-webkit-text-stroke:0.35px #222;paint-order:stroke fill;'
         :'';
 
     const teamBOutline=teamBColor.toLowerCase()==='#ffffff'
-        ?'-webkit-text-stroke:0.25px #222;paint-order:stroke fill;'
+        ?'-webkit-text-stroke:0.35px #222;paint-order:stroke fill;'
         :'';
 
     const goals=(match.goals||[]).map((g,index)=>({
@@ -486,9 +486,13 @@ function buildGoalTimeline(match){
     html+=`
             </div>
             <div class="timeline-score-note">
-                <span style="color:${teamAColor};font-weight:700">● 主队进球</span>
+                <span style="color:${teamAColor};font-weight:700;${teamAOutline}">
+                    ● 主队进球
+                </span>
                 ·
-                <span style="color:${teamBColor};font-weight:700">● 客队进球</span>
+                <span style="color:${teamBColor};font-weight:700;${teamBOutline}">
+                    ● 客队进球
+                </span>
             </div>
         </div>
     `;
