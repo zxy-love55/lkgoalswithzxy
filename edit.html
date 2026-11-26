@@ -321,7 +321,7 @@ function renderMatchList(){
   return;
  }
  container.innerHTML=entries.map(([id,m])=>`
-  <div class="match-card">
+  <div class="match-card" id="card_${id}">
    <div class="match-head">
     <h3>${escapeHtml(m.teamA||"主队")} ${Number(m.scoreA||0)} : ${Number(m.scoreB||0)} ${escapeHtml(m.teamB||"客队")}</h3>
     <div class="match-actions">
