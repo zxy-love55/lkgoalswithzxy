@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -329,6 +330,15 @@ function buildGoalTimeline(match){
     const teamAColor=getTeamJerseyColor(match,'A');
     const teamBColor=getTeamJerseyColor(match,'B');
 
+    // 只有球队颜色为纯白色时，才给球队名称添加极细黑色描边
+    const teamAOutline=teamAColor.toLowerCase()==='#ffffff'
+        ?'-webkit-text-stroke:0.25px #222;paint-order:stroke fill;'
+        :'';
+
+    const teamBOutline=teamBColor.toLowerCase()==='#ffffff'
+        ?'-webkit-text-stroke:0.25px #222;paint-order:stroke fill;'
+        :'';
+
     const goals=(match.goals||[]).map((g,index)=>({
         ...g,
         originalIndex:index
@@ -360,11 +370,13 @@ function buildGoalTimeline(match){
     let html=`
         <div class="modal-goals">
             <div class="timeline-heading">
-                <div class="timeline-heading-left" style="color:${teamAColor}">
+                <div class="timeline-heading-left"
+                     style="color:${teamAColor};${teamAOutline}">
                     🏠 ${escapeHTML(match.teamA||'主队')}
                 </div>
                 <div></div>
-                <div class="timeline-heading-right" style="color:${teamBColor}">
+                <div class="timeline-heading-right"
+                     style="color:${teamBColor};${teamBOutline}">
                     ✈️ ${escapeHTML(match.teamB||'客队')}
                 </div>
             </div>
