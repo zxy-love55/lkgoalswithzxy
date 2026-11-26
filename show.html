@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -133,10 +132,7 @@ body{font-family:var(--font);background:var(--gray);color:var(--text);min-height
     font-size:2em;cursor:pointer;background:none;border:none
 }
 
-/* ===========================
-   竖直进球时间轴
-=========================== */
-
+/* 竖直进球时间轴 */
 .modal-goals{
     margin-top:16px;padding-top:14px;border-top:1px dashed #ddd
 }
@@ -145,8 +141,8 @@ body{font-family:var(--font);background:var(--gray);color:var(--text);min-height
     gap:5px;align-items:center;margin-bottom:12px;
     font-weight:800;font-size:.88em
 }
-.timeline-heading-left{text-align:right;color:#d32f2f;overflow:hidden;text-overflow:ellipsis}
-.timeline-heading-right{text-align:left;color:#1976d2;overflow:hidden;text-overflow:ellipsis}
+.timeline-heading-left{text-align:right;overflow:hidden;text-overflow:ellipsis}
+.timeline-heading-right{text-align:left;overflow:hidden;text-overflow:ellipsis}
 
 .goal-timeline{
     position:relative;padding:4px 0 12px
@@ -271,6 +267,16 @@ const database=firebase.database();
 let globalMatches=[];
 let currentFilter='all';
 
+// 读取比赛设置的球衣颜色，旧比赛默认使用红蓝颜色
+function getTeamJerseyColor(match,team){
+    const color=team==='A'?match.teamAColor:match.teamBColor;
+    const defaultColor=team==='A'?'#d32f2f':'#1976d2';
+
+    return /^#[0-9a-f]{6}$/i.test(String(color||''))
+        ?color
+        :defaultColor;
+}
+
 // 安全处理HTML文本
 function escapeHTML(value){
     return String(value??'').replace(/[&<>"']/g,ch=>({
@@ -288,10 +294,9 @@ function parseTimelineTime(value){
     return {base,extra,total:base+extra};
 }
 
-// 时间排序：补时仍属于原来的比赛节
+// 时间排序
 function timelineSortValue(event){
     if(event.type==='period'){
-        // 节结束节点排在该分钟的普通进球和补时进球之后
         return event.minute+0.999;
     }
 
@@ -321,6 +326,9 @@ function buildGoalTimeline(match){
     const periodMinutes=Math.max(1,parseInt(match.periodMinutes)||45);
     const totalMinutes=periodCount*periodMinutes;
 
+    const teamAColor=getTeamJerseyColor(match,'A');
+    const teamBColor=getTeamJerseyColor(match,'B');
+
     const goals=(match.goals||[]).map((g,index)=>({
         ...g,
         originalIndex:index
@@ -328,7 +336,6 @@ function buildGoalTimeline(match){
 
     const events=[];
 
-    // 添加进球事件
     goals.forEach(g=>{
         const parsed=parseTimelineTime(g.minute);
         if(!parsed)return;
@@ -340,7 +347,6 @@ function buildGoalTimeline(match){
         });
     });
 
-    // 添加每节结束节点
     for(let i=1;i<=periodCount;i++){
         events.push({
             type:'period',
@@ -354,9 +360,13 @@ function buildGoalTimeline(match){
     let html=`
         <div class="modal-goals">
             <div class="timeline-heading">
-                <div class="timeline-heading-left">🏠 ${escapeHTML(match.teamA||'主队')}</div>
+                <div class="timeline-heading-left" style="color:${teamAColor}">
+                    🏠 ${escapeHTML(match.teamA||'主队')}
+                </div>
                 <div></div>
-                <div class="timeline-heading-right">✈️ ${escapeHTML(match.teamB||'客队')}</div>
+                <div class="timeline-heading-right" style="color:${teamBColor}">
+                    ✈️ ${escapeHTML(match.teamB||'客队')}
+                </div>
             </div>
             <div class="goal-timeline">
     `;
@@ -367,7 +377,6 @@ function buildGoalTimeline(match){
 
     events.forEach(event=>{
 
-        // 比赛节数节点
         if(event.type==='period'){
             const isFinal=event.period===periodCount;
             let label;
@@ -428,14 +437,16 @@ function buildGoalTimeline(match){
             </div>
         `;
 
+        const nodeColor=isHome?teamAColor:teamBColor;
+
         const nodeHTML=`
             <div class="timeline-center">
-                <span class="timeline-node ${isHome?'team-A':'team-B'}"></span>
+                <span class="timeline-node ${isHome?'team-A':'team-B'}"
+                      style="background:${nodeColor}"></span>
             </div>
         `;
 
         if(isHome){
-            // 主队：球员信息在最左，时间靠近中轴
             html+=`
                 <div class="timeline-row">
                     <div class="timeline-side timeline-left">
@@ -447,7 +458,6 @@ function buildGoalTimeline(match){
                 </div>
             `;
         }else{
-            // 客队：时间靠近中轴，球员信息在最右
             html+=`
                 <div class="timeline-row">
                     <div></div>
@@ -464,7 +474,9 @@ function buildGoalTimeline(match){
     html+=`
             </div>
             <div class="timeline-score-note">
-                红色节点代表主队进球 · 蓝色节点代表客队进球
+                <span style="color:${teamAColor};font-weight:700">● 主队进球</span>
+                ·
+                <span style="color:${teamBColor};font-weight:700">● 客队进球</span>
             </div>
         </div>
     `;
@@ -698,13 +710,6 @@ function showDetail(key){
             </div>
         `:''}
 
-        <div class="detail-row">
-            <span class="detail-label">🏟️ 赛制：</span>
-            <span class="detail-value">
-                ${match.periodCount||2}节制，每节${match.periodMinutes||45}分钟
-            </span>
-        </div>
-
         ${diaryHTML}
         ${imgHTML}
         ${goalsHTML}
@@ -735,7 +740,6 @@ document.getElementById('imageLightbox').addEventListener('click',function(e){
     if(e.target===this)closeLightbox();
 });
 
-// 键盘ESC关闭弹窗
 document.addEventListener('keydown',function(e){
     if(e.key==='Escape'){
         closeLightbox();
