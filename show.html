@@ -7,383 +7,748 @@
 <title>⚽ 坤哥的进球记录簿</title>
 <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#111;color:#eee;font-family:Arial,"Microsoft YaHei",sans-serif}
-header{text-align:center;padding:30px 15px 25px;background:linear-gradient(135deg,#202020,#111);border-bottom:3px solid #f5c400}
-header h1{margin:0;color:#f5c400;font-size:30px}
-header p{color:#ddd;margin:10px 0 0}
-.container{max-width:1000px;margin:25px auto;padding:0 15px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:22px}
-.stat{background:#202020;border:1px solid #444;border-radius:10px;padding:15px;text-align:center}
-.stat strong{display:block;color:#f5c400;font-size:27px}
-.stat span{font-size:13px;color:#bbb}
-.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
-.filters button{background:#333;color:#ddd;border:1px solid #555;border-radius:20px;padding:8px 15px;cursor:pointer}
-.filters button.active{background:#f5c400;color:#111;border-color:#f5c400}
-.match-card{background:#202020;border:1px solid #414141;border-radius:13px;margin-bottom:17px;padding:17px}
-.match-date{font-size:13px;color:#aaa}
-.match-score{display:flex;align-items:center;justify-content:center;gap:14px;margin:16px 0}
-.team-name{font-size:18px;font-weight:bold;max-width:38%;overflow-wrap:anywhere}
-.score{font-size:30px;font-weight:bold;color:#f5c400;white-space:nowrap}
-.match-info{text-align:center;color:#aaa;font-size:13px}
-.match-card-actions{text-align:center;margin-top:13px}
-.detail-btn{background:#f5c400;color:#111;border:0;border-radius:20px;padding:9px 22px;font-weight:bold;cursor:pointer}
-.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:50;overflow-y:auto;padding:25px 12px}
-.modal.active{display:block}
-.modal-content{max-width:800px;margin:0 auto;background:#202020;border:1px solid #555;border-radius:14px;padding:20px;position:relative}
-.close-modal{position:absolute;right:14px;top:12px;background:#444;color:white;border:0;border-radius:50%;width:34px;height:34px;font-size:20px;cursor:pointer}
-.detail-title{color:#f5c400;margin:0 40px 18px 0}
-.detail-row{display:flex;gap:8px;padding:9px 0;border-bottom:1px solid #383838;flex-wrap:wrap}
-.detail-label{color:#aaa;min-width:95px}
-.detail-value{color:#eee;flex:1;overflow-wrap:anywhere}
-.detail-diary{white-space:pre-wrap;line-height:1.7}
-.detail-photo{display:block;max-width:100%;max-height:420px;margin:12px auto;border-radius:8px;cursor:pointer}
-.timeline{margin-top:22px;background:#181818;border-radius:12px;padding:18px 12px}
-.timeline-title{text-align:center;color:#f5c400;margin:0 0 18px}
-.timeline-heading{display:grid;grid-template-columns:1fr 45px 1fr;align-items:center;text-align:center;font-weight:bold;font-size:15px;margin-bottom:12px;gap:4px}
-.timeline-heading-left{text-align:right;overflow-wrap:anywhere}
-.timeline-heading-right{text-align:left;overflow-wrap:anywhere}
-.timeline-heading-center{color:#aaa;font-size:12px}
-.timeline-list{position:relative}
-.timeline-list:before{content:"";position:absolute;top:0;bottom:0;left:50%;width:3px;background:#555;transform:translateX(-50%)}
-.timeline-event{position:relative;display:grid;grid-template-columns:1fr 45px 1fr;align-items:center;min-height:58px;gap:4px}
-.timeline-side{min-width:0;display:flex;align-items:center;gap:9px}
-.timeline-side.left{justify-content:flex-end;text-align:right}
-.timeline-side.right{justify-content:flex-start;text-align:left}
-.timeline-time{font-size:13px;color:#f5c400;font-weight:bold;white-space:nowrap;min-width:42px}
-.timeline-player{font-size:13px;overflow-wrap:anywhere}
-.timeline-player strong{color:#fff}
-.timeline-player small{display:block;color:#999;margin-top:3px}
-.timeline-center{height:100%;display:flex;align-items:center;justify-content:center;position:relative;z-index:2}
-.timeline-node{width:13px;height:13px;border:2px solid #eee;border-radius:50%;box-shadow:0 0 0 3px #181818}
-.timeline-period{position:relative;display:grid;grid-template-columns:1fr 45px 1fr;align-items:center;min-height:43px;z-index:2}
-.timeline-period-line{grid-column:1/4;grid-row:1;border-top:1px dashed #666}
-.timeline-period-label{grid-column:2;grid-row:1;justify-self:center;background:#181818;color:#aaa;padding:4px 5px;font-size:11px;white-space:nowrap}
-.timeline-empty{text-align:center;color:#777;padding:20px}
-.goal-type{color:#f5c400}
-.penalty-result{margin-top:12px;padding:12px;background:#292929;border-radius:8px;text-align:center;color:#ddd}
-.diary-content{line-height:1.8;white-space:pre-wrap}
-.lightbox{display:none;position:fixed;inset:0;background:rgba(0,0,0,.95);z-index:100;align-items:center;justify-content:center;padding:15px}
-.lightbox.active{display:flex}
-.lightbox img{max-width:100%;max-height:90vh;object-fit:contain}
-.lightbox button{position:absolute;right:20px;top:20px;background:#333;color:white;border:0;border-radius:50%;width:40px;height:40px;font-size:22px}
-.empty{text-align:center;color:#888;padding:35px}
-@media(max-width:600px){
- header h1{font-size:24px}
- .stats{gap:7px}
- .stat{padding:12px 5px}
- .stat strong{font-size:22px}
- .match-score{gap:8px}
- .team-name{font-size:15px}
- .score{font-size:25px}
- .modal-content{padding:16px 10px}
- .timeline{padding:15px 7px}
- .timeline-heading,.timeline-event,.timeline-period{grid-template-columns:minmax(0,1fr) 37px minmax(0,1fr);gap:2px}
- .timeline-time{min-width:35px;font-size:12px}
- .timeline-player{font-size:12px}
- .timeline-side{gap:5px}
- .timeline-node{width:12px;height:12px}
+:root {
+    --yellow:#f5b700;--yellow-dark:#c79100;--black:#1a1a1a;
+    --gray:#f4f4f4;--white:#fff;--text:#1a1a1a;
+    --border:#e0e0e0;--radius:16px;--radius-sm:10px;
+    --font:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC',sans-serif;
+    --green:#2d8a4e;--gold:#f5b700;--highlight-bg:#e8e8e8;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--font);background:var(--gray);color:var(--text);min-height:100vh}
+
+.hero{
+    background:linear-gradient(135deg,#000 0%,#222 100%);
+    color:var(--yellow);text-align:center;padding:32px 20px 28px;
+    position:relative;overflow:hidden
+}
+.hero::after{
+    content:'';position:absolute;bottom:-20px;left:0;right:0;
+    height:40px;background:var(--gray);border-radius:50% 50% 0 0
+}
+.hero .trophy{font-size:3.2em;display:block;animation:bounce 2s infinite}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+.hero h1{font-size:1.8em;font-weight:800;position:relative;z-index:1}
+.hero .sub{font-size:.9em;opacity:.9;position:relative;z-index:1}
+
+.container{max-width:700px;margin:0 auto;padding:8px 16px}
+.stats-bar{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:18px}
+.stat-item{
+    background:var(--white);border-radius:25px;padding:10px 18px;
+    box-shadow:0 2px 8px rgba(0,0,0,.05);font-weight:700;font-size:.85em;
+    border:1px solid var(--border);cursor:pointer;transition:all .2s
+}
+.stat-item.active{background:var(--highlight-bg);border-color:#ccc}
+
+.match-card{
+    background:var(--white);border-radius:var(--radius);padding:20px 18px;
+    margin-bottom:16px;box-shadow:0 2px 12px rgba(0,0,0,.06);
+    border:1px solid var(--border);border-left:6px solid var(--yellow);
+    cursor:pointer;transition:transform .2s,box-shadow .2s
+}
+.match-card:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.1)}
+.match-date{font-size:.8em;color:#777;background:#f9f9f9;padding:4px 12px;border-radius:14px}
+.teams-row{
+    display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+    align-items:center;gap:4px;margin:10px 0
+}
+.team-name{
+    font-weight:700;font-size:clamp(.9rem,3.5vw,1.15rem);
+    display:flex;align-items:center;gap:4px;min-width:0;max-width:100%
+}
+.team-left{justify-content:flex-end}
+.team-right{justify-content:flex-start}
+.team-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.score-display{
+    font-weight:900;font-size:clamp(1.8rem,9vw,2.6rem);
+    color:var(--black);letter-spacing:2px;white-space:nowrap;
+    text-align:center;display:inline-flex;align-items:center;justify-content:center
+}
+.penalty-score{font-size:.6em;font-weight:700;margin:0 2px}
+.goal-icon{font-size:1.1em}
+.goal-normal{color:var(--black)}
+.goal-penalty{color:var(--green)}
+.dot{width:10px;height:10px;border-radius:50%}
+.dot-A{background:#d32f2f}
+.dot-B{background:#1976d2}
+.match-img{max-width:100%;max-height:200px;border-radius:10px;margin:8px 0;display:block}
+.card-goals{font-size:1em;font-weight:600;color:#1a1a1a;margin-top:6px}
+.badge{
+    font-size:.75em;background:#f5b700;color:#000;padding:3px 10px;
+    border-radius:12px;display:inline-flex;align-items:center;line-height:1.2
+}
+.footer{
+    text-align:center;padding:12px 20px 40px;color:#555;font-size:.9em;
+    border-top:1px solid var(--border);margin-top:4px;
+    font-weight:500;letter-spacing:.5px
+}
+.footer span{color:var(--yellow-dark);font-weight:700}
+
+/* 详情弹窗 */
+.modal-overlay{
+    position:fixed;top:0;left:0;width:100%;height:100%;
+    background:rgba(0,0,0,.7);display:flex;align-items:center;
+    justify-content:center;z-index:1000;visibility:hidden;opacity:0;transition:.3s
+}
+.modal-overlay.active{visibility:visible;opacity:1}
+.modal-content{
+    background:var(--white);border-radius:var(--radius);width:90%;
+    max-width:500px;max-height:85vh;overflow:hidden;
+    box-shadow:0 12px 40px rgba(0,0,0,.3);position:relative;
+    display:flex;flex-direction:column
+}
+.modal-close{
+    position:absolute;top:12px;right:14px;background:none;border:none;
+    font-size:1.6em;color:#999;z-index:10;cursor:pointer;line-height:1;padding:0 4px
+}
+.modal-close:hover{color:var(--black)}
+.modal-header{font-size:1.3em;font-weight:800;padding:20px 20px 0;flex-shrink:0}
+.modal-scroll{
+    flex:1;overflow-y:auto;padding:0 20px 20px;
+    -webkit-overflow-scrolling:touch
+}
+.detail-row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:8px;font-size:.95em}
+.detail-label{font-weight:700;color:#555;min-width:60px}
+.detail-value{color:var(--text);word-break:break-word}
+.player-kun{color:#c79100;font-weight:800}
+.modal-img{max-width:100%;max-height:240px;border-radius:8px;margin:10px 0;cursor:pointer}
+.modal-diary{
+    background:#fdfcf7;border-left:3px solid var(--yellow);
+    padding:10px 14px;margin:10px 0;font-size:.9em;
+    white-space:pre-wrap;border-radius:0 8px 8px 0
+}
+
+/* 照片放大 */
+.image-lightbox{
+    position:fixed;top:0;left:0;width:100%;height:100%;
+    background:rgba(0,0,0,.9);display:flex;align-items:center;
+    justify-content:center;z-index:2000;visibility:hidden;opacity:0;transition:.3s
+}
+.image-lightbox.active{visibility:visible;opacity:1}
+.image-lightbox img{max-width:95%;max-height:95%;border-radius:10px}
+.image-lightbox .close-lightbox{
+    position:absolute;top:20px;right:20px;color:#fff;
+    font-size:2em;cursor:pointer;background:none;border:none
+}
+
+/* ===========================
+   竖直进球时间轴
+=========================== */
+
+.modal-goals{
+    margin-top:16px;padding-top:14px;border-top:1px dashed #ddd
+}
+.timeline-heading{
+    display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr);
+    gap:5px;align-items:center;margin-bottom:12px;
+    font-weight:800;font-size:.88em
+}
+.timeline-heading-left{text-align:right;color:#d32f2f;overflow:hidden;text-overflow:ellipsis}
+.timeline-heading-right{text-align:left;color:#1976d2;overflow:hidden;text-overflow:ellipsis}
+
+.goal-timeline{
+    position:relative;padding:4px 0 12px
+}
+.goal-timeline::before{
+    content:'';position:absolute;left:50%;top:0;bottom:0;
+    width:3px;background:#dedede;transform:translateX(-50%);
+    border-radius:5px
+}
+.timeline-row{
+    display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr);
+    align-items:center;gap:5px;min-height:70px;position:relative
+}
+.timeline-center{
+    display:flex;justify-content:center;align-items:center;z-index:2
+}
+.timeline-node{
+    width:15px;height:15px;border-radius:50%;
+    border:3px solid white;box-shadow:0 0 0 2px #d0d0d0
+}
+.timeline-node.team-A{background:#d32f2f}
+.timeline-node.team-B{background:#1976d2}
+.timeline-side{
+    display:flex;align-items:center;gap:6px;min-width:0
+}
+.timeline-left{justify-content:flex-end;text-align:right}
+.timeline-right{justify-content:flex-start;text-align:left}
+.timeline-player{
+    min-width:0;display:flex;flex-direction:column;gap:3px
+}
+.timeline-player-name{
+    font-size:.88em;font-weight:800;word-break:break-word;line-height:1.4
+}
+.timeline-number{font-size:.75em;color:#888}
+.timeline-time{
+    flex-shrink:0;background:#f5f5f5;border-radius:12px;
+    padding:4px 7px;font-size:.78em;font-weight:800;
+    color:#333;white-space:nowrap
+}
+.timeline-time.penalty{background:#e7f4e9;color:#2d8a4e}
+.timeline-time-wrap{
+    display:flex;flex-direction:column;align-items:center;gap:2px;flex-shrink:0
+}
+.timeline-extra-label{font-size:.65em;color:#999;white-space:nowrap}
+.timeline-period{
+    display:grid;grid-template-columns:1fr 28px 1fr;
+    align-items:center;min-height:58px;position:relative;z-index:2
+}
+.timeline-period-label{
+    grid-column:1/4;justify-self:center;background:#fff8df;
+    border:1px solid #f0d77c;color:#8a6800;padding:5px 14px;
+    border-radius:20px;font-size:.78em;font-weight:800;
+    position:relative;z-index:3
+}
+.timeline-period-label.final{
+    background:#1a1a1a;color:#f5b700;border-color:#1a1a1a
+}
+.timeline-empty{text-align:center;color:#aaa;font-size:.85em;padding:20px 0}
+.timeline-score-note{
+    text-align:center;color:#888;font-size:.75em;margin-top:8px
+}
+
+@media(max-width:380px){
+    .timeline-row{grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr);gap:3px}
+    .timeline-period{grid-template-columns:1fr 22px 1fr}
+    .timeline-heading{grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr)}
+    .timeline-player-name{font-size:.78em}
+    .timeline-time{font-size:.7em;padding:4px 5px}
+    .timeline-extra-label{font-size:.58em}
 }
 </style>
 </head>
+
 <body>
-<header>
-<h1>🏆 坤哥的进球记录簿</h1>
-<p>你是我世界里唯一的金球先生❤️</p>
-</header>
+
+<div class="hero">
+    <span class="trophy">🏆</span>
+    <h1>坤哥的进球记录簿</h1>
+    <p class="sub">你是我世界里唯一的金球先生❤️</p>
+</div>
 
 <div class="container">
-<div class="stats">
- <div class="stat"><strong id="totalMatches">0</strong><span>比赛场次</span></div>
- <div class="stat"><strong id="totalWins">0</strong><span>胜利场次</span></div>
- <div class="stat"><strong id="totalGoals">0</strong><span>李坤进球</span></div>
-</div>
-<div class="filters">
- <button class="active" onclick="setFilter('all',this)">全部比赛</button>
- <button onclick="setFilter('win',this)">胜利</button>
- <button onclick="setFilter('draw',this)">平局</button>
- <button onclick="setFilter('lose',this)">失败</button>
-</div>
-<div id="matchesContainer"><div class="empty">正在加载比赛记录……</div></div>
+    <div class="stats-bar" id="statsBar">加载中…</div>
+    <div id="matchesContainer">加载中…</div>
 </div>
 
-<div class="modal" id="detailModal" onclick="modalBackdropClick(event)">
- <div class="modal-content">
-  <button class="close-modal" onclick="closeModal()">×</button>
-  <div id="detailContent"></div>
- </div>
+<div class="footer">
+    <span>来自爱你的zxy</span> · 你的每一粒进球我都会记得
 </div>
-<div class="lightbox" id="lightbox" onclick="closeLightbox()">
- <button onclick="closeLightbox()">×</button>
- <img id="lightboxImage" src="" alt="比赛照片">
+
+<!-- 详情弹窗 -->
+<div class="modal-overlay" id="modalOverlay">
+    <div class="modal-content" id="modalContent">
+        <button class="modal-close" onclick="closeModal()">✕</button>
+        <div class="modal-header" id="modalHeader"></div>
+        <div class="modal-scroll" id="modalScroll">
+            <div id="modalBody"></div>
+        </div>
+    </div>
+</div>
+
+<!-- 照片放大层 -->
+<div class="image-lightbox" id="imageLightbox">
+    <button class="close-lightbox" onclick="closeLightbox()">✕</button>
+    <img id="lightboxImage" src="" alt="放大照片">
 </div>
 
 <script>
 const firebaseConfig={
- apiKey:"AIzaSyCU_Gt0SqS70SSwp2Qgyybx0Xv3mPasS7c",
- authDomain:"lkgoals.firebaseapp.com",
- databaseURL:"https://lkgoals-default-rtdb.firebaseio.com",
- projectId:"lkgoals",
- storageBucket:"lkgoals.firebasestorage.app",
- messagingSenderId:"244388763214",
- appId:"1:244388763214:web:ab648bf94463b45344151f"
+    apiKey:"AIzaSyCU_Gt0SqS70SSwp2Qgyybx0Xv3mPasS7c",
+    authDomain:"lkgoals.firebaseapp.com",
+    databaseURL:"https://lkgoals-default-rtdb.firebaseio.com",
+    projectId:"lkgoals",
+    storageBucket:"lkgoals.firebasestorage.app",
+    messagingSenderId:"244388763214",
+    appId:"1:244388763214:web:ab648bf94463b45344151f"
 };
+
 firebase.initializeApp(firebaseConfig);
-const db=firebase.database();
-let allMatches={};
-let currentFilter="all";
+const database=firebase.database();
 
-const DEFAULT_A_COLOR="#D32F2F";
-const DEFAULT_B_COLOR="#1976D2";
+let globalMatches=[];
+let currentFilter='all';
 
-function escapeHtml(value){
- return String(value??"").replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- }[c]));
+// 安全处理HTML文本
+function escapeHTML(value){
+    return String(value??'').replace(/[&<>"']/g,ch=>({
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    })[ch]);
 }
-function safeColor(value,fallback){
- return /^#[0-9a-fA-F]{6}$/.test(String(value||""))?value:fallback;
-}
-function parseMinute(value){
- const match=String(value??"").trim().match(/^(\d+)(?:\+(\d+))?$/);
- if(!match)return null;
- return {base:Number(match[1]),extra:Number(match[2]||0)};
-}
-function minuteSortValue(value){
- const parsed=parseMinute(value);
- return parsed?parsed.base+parsed.extra/1000:999999;
-}
-function getMatchResult(match){
- const myTeam=match.myTeam||"A";
- const myScore=Number(myTeam==="A"?match.scoreA:match.scoreB)||0;
- const otherScore=Number(myTeam==="A"?match.scoreB:match.scoreA)||0;
- if(myScore>otherScore)return "win";
- if(myScore<otherScore)return "lose";
- if(match.penaltyShootout){
-  const myPenalty=Number(myTeam==="A"?match.penaltyA:match.penaltyB)||0;
-  const otherPenalty=Number(myTeam==="A"?match.penaltyB:match.penaltyA)||0;
-  if(myPenalty>otherPenalty)return "win";
-  if(myPenalty<otherPenalty)return "lose";
- }
- return "draw";
-}
-function countLiKunGoals(match){
- return (match.goals||[]).filter(g=>
-  String(g.player||"").trim()==="李坤" && g.goalType!=="乌龙球"
- ).length;
-}
-function loadAndRender(){
- const entries=Object.entries(allMatches).sort((a,b)=>{
-  const da=(a[1].date||"");
-  const db=(b[1].date||"");
-  return db.localeCompare(da);
- });
- const total=entries.length;
- const wins=entries.filter(([,m])=>getMatchResult(m)==="win").length;
- const goals=entries.reduce((sum,[,m])=>sum+countLiKunGoals(m),0);
- document.getElementById("totalMatches").textContent=total;
- document.getElementById("totalWins").textContent=wins;
- document.getElementById("totalGoals").textContent=goals;
 
- const filtered=entries.filter(([,m])=>
-  currentFilter==="all"||getMatchResult(m)===currentFilter
- );
- const container=document.getElementById("matchesContainer");
- if(!filtered.length){
-  container.innerHTML='<div class="empty">暂无符合条件的比赛记录</div>';
-  return;
- }
- container.innerHTML=filtered.map(([id,m])=>{
-  const colorA=safeColor(m.teamAColor,DEFAULT_A_COLOR);
-  const colorB=safeColor(m.teamBColor,DEFAULT_B_COLOR);
-  const result=getMatchResult(m);
-  const resultText=result==="win"?"胜利":result==="lose"?"失败":"平局";
-  const liKunGoals=countLiKunGoals(m);
-  return `
-  <div class="match-card">
-   <div class="match-date">${escapeHtml(m.date||"日期未填写")} ${escapeHtml(m.time||"")}</div>
-   <div class="match-score">
-    <span class="team-name" style="color:${colorA}">${escapeHtml(m.teamA||"主队")}</span>
-    <span class="score">${Number(m.scoreA||0)} : ${Number(m.scoreB||0)}</span>
-    <span class="team-name" style="color:${colorB}">${escapeHtml(m.teamB||"客队")}</span>
-   </div>
-   <div class="match-info">
-    ${escapeHtml(m.location||"")}　·　${resultText}
-    ${liKunGoals?`　·　李坤进球 ${liKunGoals} 个`:""}
-   </div>
-   <div class="match-card-actions">
-    <button class="detail-btn" onclick="showDetail('${id}')">查看比赛详情</button>
-   </div>
-  </div>`;
- }).join("");
+// 解析比赛时间：45+3 => {base:45,extra:3}
+function parseTimelineTime(value){
+    const match=String(value??'').trim().match(/^(\d+)(?:\+(\d+))?$/);
+    if(!match)return null;
+    const base=parseInt(match[1],10);
+    const extra=parseInt(match[2]||'0',10);
+    if(base<1)return null;
+    return {base,extra,total:base+extra};
 }
-function setFilter(filter,button){
- currentFilter=filter;
- document.querySelectorAll(".filters button").forEach(b=>b.classList.remove("active"));
- button.classList.add("active");
- loadAndRender();
+
+// 时间排序：补时仍属于原来的比赛节
+function timelineSortValue(event){
+    if(event.type==='period'){
+        // 节结束节点排在该分钟的普通进球和补时进球之后
+        return event.minute+0.999;
+    }
+
+    const parsed=parseTimelineTime(event.goal.minute);
+    if(!parsed)return Number.MAX_SAFE_INTEGER;
+
+    return parsed.base+(parsed.extra/1000);
 }
-db.ref("matches").on("value",snapshot=>{
- allMatches=snapshot.val()||{};
- loadAndRender();
+
+// 判断补时所属阶段
+function getExtraTimeLabel(base,periodCount,periodMinutes){
+    const total=periodCount*periodMinutes;
+
+    if(periodCount===2){
+        if(base===periodMinutes)return '上半场补时';
+        if(base===total)return '下半场补时';
+    }
+
+    const period=Math.ceil(base/periodMinutes);
+    return `第${period}节补时`;
+}
+
+// 生成时间轴
+function buildGoalTimeline(match){
+
+    const periodCount=Math.max(1,Math.min(4,parseInt(match.periodCount)||2));
+    const periodMinutes=Math.max(1,parseInt(match.periodMinutes)||45);
+    const totalMinutes=periodCount*periodMinutes;
+
+    const goals=(match.goals||[]).map((g,index)=>({
+        ...g,
+        originalIndex:index
+    }));
+
+    const events=[];
+
+    // 添加进球事件
+    goals.forEach(g=>{
+        const parsed=parseTimelineTime(g.minute);
+        if(!parsed)return;
+
+        events.push({
+            type:'goal',
+            goal:g,
+            minute:parsed.total
+        });
+    });
+
+    // 添加每节结束节点
+    for(let i=1;i<=periodCount;i++){
+        events.push({
+            type:'period',
+            minute:i*periodMinutes,
+            period:i
+        });
+    }
+
+    events.sort((a,b)=>timelineSortValue(a)-timelineSortValue(b));
+
+    let html=`
+        <div class="modal-goals">
+            <div class="timeline-heading">
+                <div class="timeline-heading-left">🏠 ${escapeHTML(match.teamA||'主队')}</div>
+                <div></div>
+                <div class="timeline-heading-right">✈️ ${escapeHTML(match.teamB||'客队')}</div>
+            </div>
+            <div class="goal-timeline">
+    `;
+
+    if(goals.length===0){
+        html+=`<div class="timeline-empty">⚽ 本场比赛暂无进球记录</div>`;
+    }
+
+    events.forEach(event=>{
+
+        // 比赛节数节点
+        if(event.type==='period'){
+            const isFinal=event.period===periodCount;
+            let label;
+
+            if(isFinal){
+                label=`🏁 全场结束 · ${event.minute}′`;
+            }else if(periodCount===2&&event.period===1){
+                label=`⏸ 中场休息 · ${event.minute}′`;
+            }else{
+                label=`⏸ 第${event.period}节结束 · ${event.minute}′`;
+            }
+
+            html+=`
+                <div class="timeline-period">
+                    <div class="timeline-period-label ${isFinal?'final':''}">
+                        ${label}
+                    </div>
+                </div>
+            `;
+            return;
+        }
+
+        const g=event.goal;
+        const isHome=g.team==='A';
+        const isKun=g.player==='李坤';
+        const isPenalty=g.goalType==='penalty';
+        const parsed=parseTimelineTime(g.minute);
+
+        const icon=isPenalty?'🥅':'⚽';
+        const timeText=`${escapeHTML(g.minute)}′`;
+
+        let extraLabel='';
+        if(parsed&&parsed.extra>0){
+            extraLabel=getExtraTimeLabel(
+                parsed.base,periodCount,periodMinutes
+            );
+        }
+
+        const playerHTML=`
+            <div class="timeline-player">
+                <div class="timeline-player-name ${isKun?'player-kun':''}">
+                    ${icon} ${escapeHTML(g.player||'未知球员')}
+                </div>
+                <div class="timeline-number">
+                    ${g.number?'#'+escapeHTML(g.number):'未填写号码'}
+                </div>
+            </div>
+        `;
+
+        const timeHTML=`
+            <div class="timeline-time-wrap">
+                <span class="timeline-time ${isPenalty?'penalty':''}">
+                    ${timeText}
+                </span>
+                ${extraLabel?`
+                    <span class="timeline-extra-label">${extraLabel}</span>
+                `:''}
+            </div>
+        `;
+
+        const nodeHTML=`
+            <div class="timeline-center">
+                <span class="timeline-node ${isHome?'team-A':'team-B'}"></span>
+            </div>
+        `;
+
+        if(isHome){
+            // 主队：球员信息在最左，时间靠近中轴
+            html+=`
+                <div class="timeline-row">
+                    <div class="timeline-side timeline-left">
+                        ${playerHTML}
+                        ${timeHTML}
+                    </div>
+                    ${nodeHTML}
+                    <div></div>
+                </div>
+            `;
+        }else{
+            // 客队：时间靠近中轴，球员信息在最右
+            html+=`
+                <div class="timeline-row">
+                    <div></div>
+                    ${nodeHTML}
+                    <div class="timeline-side timeline-right">
+                        ${timeHTML}
+                        ${playerHTML}
+                    </div>
+                </div>
+            `;
+        }
+    });
+
+    html+=`
+            </div>
+            <div class="timeline-score-note">
+                红色节点代表主队进球 · 蓝色节点代表客队进球
+            </div>
+        </div>
+    `;
+
+    return html;
+}
+
+// 加载比赛和统计
+function loadAndRender(matchesObj){
+    const matches=[];
+
+    if(matchesObj){
+        Object.keys(matchesObj).forEach(key=>{
+            matches.push({key,...matchesObj[key]});
+        });
+    }
+
+    globalMatches=matches;
+
+    const sorted=[...matches].sort((a,b)=>
+        new Date(b.date||'1970-01-01')-new Date(a.date||'1970-01-01')
+    );
+
+    let total=sorted.length,wins=0,draws=0,losses=0,goals=0;
+
+    sorted.forEach(m=>{
+        const lkGoals=(m.goals||[]).filter(g=>g.player==='李坤');
+        goals+=lkGoals.length;
+
+        const myTeam=m.myTeam||'A';
+        let myScore,oppScore;
+
+        if(m.penaltyShootout&&Number(m.scoreA||0)===Number(m.scoreB||0)){
+            if(myTeam==='A'){
+                myScore=Number(m.penaltyA)||0;
+                oppScore=Number(m.penaltyB)||0;
+            }else{
+                myScore=Number(m.penaltyB)||0;
+                oppScore=Number(m.penaltyA)||0;
+            }
+        }else{
+            myScore=myTeam==='A'?(Number(m.scoreA)||0):(Number(m.scoreB)||0);
+            oppScore=myTeam==='A'?(Number(m.scoreB)||0):(Number(m.scoreA)||0);
+        }
+
+        if(myScore>oppScore){
+            m.result='win';
+            wins++;
+        }else if(myScore===oppScore){
+            m.result='draw';
+            draws++;
+        }else{
+            m.result='loss';
+            losses++;
+        }
+
+        m.hasLkGoal=lkGoals.length>0;
+    });
+
+    document.getElementById('statsBar').innerHTML=`
+        <div class="stat-item ${currentFilter==='all'?'active':''}" onclick="setFilter('all')">📅 ${total} 场</div>
+        <div class="stat-item ${currentFilter==='win'?'active':''}" onclick="setFilter('win')">🏆 ${wins} 胜</div>
+        <div class="stat-item ${currentFilter==='draw'?'active':''}" onclick="setFilter('draw')">🤝 ${draws} 平</div>
+        <div class="stat-item ${currentFilter==='loss'?'active':''}" onclick="setFilter('loss')">💪 ${losses} 负</div>
+        <div class="stat-item ${currentFilter==='goal'?'active':''}" onclick="setFilter('goal')">⚽ ${goals} 球</div>
+    `;
+
+    let filtered=sorted;
+
+    if(currentFilter==='win')filtered=sorted.filter(m=>m.result==='win');
+    else if(currentFilter==='draw')filtered=sorted.filter(m=>m.result==='draw');
+    else if(currentFilter==='loss')filtered=sorted.filter(m=>m.result==='loss');
+    else if(currentFilter==='goal')filtered=sorted.filter(m=>m.hasLkGoal);
+
+    let html='';
+
+    filtered.forEach(m=>{
+        const lkGoalsOnly=(m.goals||[])
+            .filter(g=>g.player==='李坤')
+            .sort((a,b)=>{
+                const pa=parseTimelineTime(a.minute);
+                const pb=parseTimelineTime(b.minute);
+                return (pa?pa.total:0)-(pb?pb.total:0);
+            });
+
+        const cardGoalsHTML=lkGoalsOnly.map(g=>{
+            const icon=g.goalType==='penalty'?'🥅':'⚽';
+            return `<span>${icon} ${escapeHTML(g.minute)}′</span>`;
+        }).join(' ');
+
+        let scoreHTML='';
+        if(m.penaltyShootout&&Number(m.scoreA||0)===Number(m.scoreB||0)){
+            scoreHTML=`
+                <span class="penalty-score">(${Number(m.penaltyA)||0})</span>
+                ${Number(m.scoreA)||0} : ${Number(m.scoreB)||0}
+                <span class="penalty-score">(${Number(m.penaltyB)||0})</span>
+            `;
+        }else{
+            scoreHTML=`${Number(m.scoreA)||0} : ${Number(m.scoreB)||0}`;
+        }
+
+        html+=`
+            <div class="match-card" onclick="showDetail('${escapeHTML(m.key)}')">
+                <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px">
+                    <span class="match-date">
+                        📅 ${escapeHTML(m.date||'未设置')}${m.time?' ⏰ '+escapeHTML(m.time):''}
+                    </span>
+                    ${m.notes?`<span class="badge">${escapeHTML(m.notes)}</span>`:''}
+                </div>
+
+                <div class="teams-row">
+                    <span class="team-name team-left">
+                        <span class="team-text">${escapeHTML(m.teamA||'主队')}</span> 🏠
+                    </span>
+                    <span class="score-display">${scoreHTML}</span>
+                    <span class="team-name team-right">
+                        ✈️ <span class="team-text">${escapeHTML(m.teamB||'客队')}</span>
+                    </span>
+                </div>
+
+                ${lkGoalsOnly.length?`<div class="card-goals">${cardGoalsHTML}</div>`:''}
+
+                ${m.location?`
+                    <div style="font-size:.78em;color:#999;margin-top:6px">
+                        📍 ${escapeHTML(m.location)}
+                    </div>
+                `:''}
+
+                <div style="text-align:right;margin-top:6px;font-size:.75em;color:#aaa">
+                    点击查看详情 ›
+                </div>
+            </div>
+        `;
+    });
+
+    document.getElementById('matchesContainer').innerHTML=
+        html||'<div style="text-align:center;color:#aaa;padding:40px">暂无符合条件的比赛</div>';
+}
+
+function setFilter(filter){
+    currentFilter=filter;
+    const matchesObj={};
+    globalMatches.forEach(m=>{matchesObj[m.key]=m});
+    loadAndRender(matchesObj);
+}
+window.setFilter=setFilter;
+
+// 显示比赛详情
+function showDetail(key){
+    const match=globalMatches.find(m=>m.key===key);
+    if(!match)return;
+
+    const imgHTML=match.imgUrl?`
+        <img src="${escapeHTML(match.imgUrl)}" class="modal-img"
+             alt="比赛照片"
+             onclick="event.stopPropagation();openLightbox(this.src)"
+             onerror="this.style.display='none'">
+    `:'';
+
+    const diaryHTML=match.diary?`
+        <div class="modal-diary">📝 ${escapeHTML(match.diary)}</div>
+    `:'';
+
+    let scoreDetail=`${Number(match.scoreA)||0} : ${Number(match.scoreB)||0}`;
+
+    if(match.penaltyShootout&&Number(match.scoreA||0)===Number(match.scoreB||0)){
+        scoreDetail=`(${Number(match.penaltyA)||0}) ${Number(match.scoreA)||0} : ${Number(match.scoreB)||0} (${Number(match.penaltyB)||0})`;
+    }
+
+    const goalsHTML=buildGoalTimeline(match);
+
+    document.getElementById('modalHeader').innerHTML='📋 比赛详情';
+
+    document.getElementById('modalBody').innerHTML=`
+        <div class="detail-row">
+            <span class="detail-label">📅 日期：</span>
+            <span class="detail-value">${escapeHTML(match.date||'未设置')}</span>
+        </div>
+
+        ${match.time?`
+            <div class="detail-row">
+                <span class="detail-label">⏰ 时间：</span>
+                <span class="detail-value">${escapeHTML(match.time)}</span>
+            </div>
+        `:''}
+
+        ${match.location?`
+            <div class="detail-row">
+                <span class="detail-label">📍 地点：</span>
+                <span class="detail-value">${escapeHTML(match.location)}</span>
+            </div>
+        `:''}
+
+        ${match.notes?`
+            <div class="detail-row">
+                <span class="detail-label">📝 备注：</span>
+                <span class="detail-value">${escapeHTML(match.notes)}</span>
+            </div>
+        `:''}
+
+        <div class="detail-row">
+            <span class="detail-label">🏠 主队：</span>
+            <span class="detail-value">${escapeHTML(match.teamA||'主队')}</span>
+        </div>
+
+        <div class="detail-row">
+            <span class="detail-label">✈️ 客队：</span>
+            <span class="detail-value">${escapeHTML(match.teamB||'客队')}</span>
+        </div>
+
+        <div class="detail-row">
+            <span class="detail-label">⚽ 比分：</span>
+            <span class="detail-value" style="font-weight:900;font-size:1.2em">
+                ${scoreDetail}
+            </span>
+        </div>
+
+        ${match.penaltyShootout&&Number(match.scoreA||0)===Number(match.scoreB||0)?`
+            <div class="detail-row">
+                <span class="detail-label">🥅 点球：</span>
+                <span class="detail-value">
+                    主队 ${Number(match.penaltyA)||0} - ${Number(match.penaltyB)||0} 客队
+                </span>
+            </div>
+        `:''}
+
+        ${match.myTeam?`
+            <div class="detail-row">
+                <span class="detail-label">👤 我的队伍：</span>
+                <span class="detail-value">${match.myTeam==='A'?'主队':'客队'}</span>
+            </div>
+        `:''}
+
+        <div class="detail-row">
+            <span class="detail-label">🏟️ 赛制：</span>
+            <span class="detail-value">
+                ${match.periodCount||2}节制，每节${match.periodMinutes||45}分钟
+            </span>
+        </div>
+
+        ${diaryHTML}
+        ${imgHTML}
+        ${goalsHTML}
+    `;
+
+    document.getElementById('modalOverlay').classList.add('active');
+    document.getElementById('modalScroll').scrollTop=0;
+}
+
+function closeModal(){
+    document.getElementById('modalOverlay').classList.remove('active');
+}
+
+document.getElementById('modalOverlay').addEventListener('click',function(e){
+    if(e.target===this)closeModal();
 });
 
-function buildGoalTimeline(match){
- const goals=Array.isArray(match.goals)?match.goals:[];
- const periodCount=Math.max(1,Number(match.periodCount)||2);
- const periodMinutes=Math.max(1,Number(match.periodMinutes)||45);
- const colorA=safeColor(match.teamAColor,DEFAULT_A_COLOR);
- const colorB=safeColor(match.teamBColor,DEFAULT_B_COLOR);
-
- const events=[];
- goals.forEach((goal,index)=>{
-  const parsed=parseMinute(goal.minute);
-  if(!parsed)return;
-  events.push({
-   type:"goal",
-   goal,
-   index,
-   sortValue:parsed.base+parsed.extra/1000
-  });
- });
- for(let i=1;i<=periodCount;i++){
-  events.push({
-   type:"period",
-   period:i,
-   minute:i*periodMinutes,
-   sortValue:i*periodMinutes+0.999
-  });
- }
- events.sort((a,b)=>a.sortValue-b.sortValue);
-
- const heading=`
-  <div class="timeline-heading">
-   <div class="timeline-heading-left" style="color:${colorA}">${escapeHtml(match.teamA||"主队")}</div>
-   <div class="timeline-heading-center">时间</div>
-   <div class="timeline-heading-right" style="color:${colorB}">${escapeHtml(match.teamB||"客队")}</div>
-  </div>`;
- if(!events.length){
-  return `<div class="timeline">${heading}<div class="timeline-empty">暂无进球记录</div></div>`;
- }
-
- let html=heading+'<div class="timeline-list">';
- events.forEach(event=>{
-  if(event.type==="period"){
-   const label=event.period===periodCount
-    ?"全场结束"
-    :`${event.minute}′ 节间休息`;
-   html+=`
-    <div class="timeline-period">
-     <div class="timeline-period-line"></div>
-     <div class="timeline-period-label">${label}</div>
-    </div>`;
-   return;
-  }
-  const goal=event.goal;
-  const isA=goal.team!=="B";
-  const color=isA?colorA:colorB;
-  const time=escapeHtml(goal.minute||"");
-  const player=escapeHtml(goal.player||"未填写球员");
-  const number=escapeHtml(goal.number||"");
-  const type=goal.goalType&&goal.goalType!=="普通进球"
-   ?`<small class="goal-type">${escapeHtml(goal.goalType)}</small>`:"";
-  const playerHtml=`
-   <div class="timeline-player">
-    <strong>${number?`#${number} `:""}${player}</strong>
-    ${type}
-   </div>`;
-  const timeHtml=`<div class="timeline-time">${time}′</div>`;
-  const node=`<div class="timeline-center"><span class="timeline-node" style="background:${color}"></span></div>`;
-  if(isA){
-   html+=`
-    <div class="timeline-event">
-     <div class="timeline-side left">${playerHtml}${timeHtml}</div>
-     ${node}
-     <div class="timeline-side right"></div>
-    </div>`;
-  }else{
-   html+=`
-    <div class="timeline-event">
-     <div class="timeline-side left"></div>
-     ${node}
-     <div class="timeline-side right">${timeHtml}${playerHtml}</div>
-    </div>`;
-  }
- });
- html+="</div>";
- return `<div class="timeline"><h3 class="timeline-title">⚽ 进球时间轴</h3>${html}</div>`;
-}
-
-function showDetail(id){
- const match=allMatches[id];
- if(!match)return;
- const colorA=safeColor(match.teamAColor,DEFAULT_A_COLOR);
- const colorB=safeColor(match.teamBColor,DEFAULT_B_COLOR);
- const myTeam=match.myTeam||"A";
- const myTeamName=myTeam==="A"?(match.teamA||"主队"):(match.teamB||"客队");
- const result=getMatchResult(match);
- const resultText=result==="win"?"胜利":result==="lose"?"失败":"平局";
-
- let html=`
-  <h2 class="detail-title">⚽ 比赛详情</h2>
-  <div class="detail-row"><span class="detail-label">比赛日期：</span><span class="detail-value">${escapeHtml(match.date||"未填写")}</span></div>
-  <div class="detail-row"><span class="detail-label">比赛时间：</span><span class="detail-value">${escapeHtml(match.time||"未填写")}</span></div>
-  <div class="detail-row"><span class="detail-label">比赛地点：</span><span class="detail-value">${escapeHtml(match.location||"未填写")}</span></div>
-  ${match.notes?`<div class="detail-row"><span class="detail-label">比赛备注：</span><span class="detail-value">${escapeHtml(match.notes)}</span></div>`:""}
-  <div class="detail-row">
-   <span class="detail-label">比赛双方：</span>
-   <span class="detail-value">
-    <span style="color:${colorA};font-weight:bold">${escapeHtml(match.teamA||"主队")}</span>
-    <strong style="color:#f5c400"> ${Number(match.scoreA||0)} : ${Number(match.scoreB||0)} </strong>
-    <span style="color:${colorB};font-weight:bold">${escapeHtml(match.teamB||"客队")}</span>
-   </span>
-  </div>
-  <div class="detail-row"><span class="detail-label">比赛结果：</span><span class="detail-value">${resultText}</span></div>
-  <div class="detail-row"><span class="detail-label">我的队伍：</span><span class="detail-value">${escapeHtml(myTeamName)}</span></div>
- `;
- if(match.penaltyShootout){
-  html+=`
-   <div class="penalty-result">
-    点球大战：${escapeHtml(match.teamA||"主队")} ${Number(match.penaltyA||0)}
-    : ${Number(match.penaltyB||0)} ${escapeHtml(match.teamB||"客队")}
-   </div>`;
- }
- if(match.diary){
-  html+=`
-   <div class="detail-row" style="display:block">
-    <div class="detail-label" style="margin-bottom:8px">📔 比赛日记：</div>
-    <div class="detail-value diary-content">${escapeHtml(match.diary)}</div>
-   </div>`;
- }
- if(match.imgUrl){
-  html+=`<div class="detail-row" style="display:block">
-   <div class="detail-label">📷 比赛照片：</div>
-   <img class="detail-photo" src="${match.imgUrl}" alt="比赛照片" onclick="openLightbox(this.src)">
-  </div>`;
- }
- html+=buildGoalTimeline(match);
- document.getElementById("detailContent").innerHTML=html;
- document.getElementById("detailModal").classList.add("active");
-}
-function closeModal(){
- document.getElementById("detailModal").classList.remove("active");
-}
-function modalBackdropClick(event){
- if(event.target.id==="detailModal")closeModal();
-}
 function openLightbox(src){
- document.getElementById("lightboxImage").src=src;
- document.getElementById("lightbox").classList.add("active");
+    document.getElementById('lightboxImage').src=src;
+    document.getElementById('imageLightbox').classList.add('active');
 }
+
 function closeLightbox(){
- document.getElementById("lightbox").classList.remove("active");
+    document.getElementById('imageLightbox').classList.remove('active');
 }
-document.addEventListener("keydown",event=>{
- if(event.key==="Escape"){
-  closeModal();
-  closeLightbox();
- }
+
+document.getElementById('imageLightbox').addEventListener('click',function(e){
+    if(e.target===this)closeLightbox();
+});
+
+// 键盘ESC关闭弹窗
+document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'){
+        closeLightbox();
+        closeModal();
+    }
+});
+
+// Firebase实时监听
+database.ref('matches').on('value',snapshot=>{
+    loadAndRender(snapshot.val());
+},error=>{
+    document.getElementById('matchesContainer').innerHTML=
+        '<div style="text-align:center;color:#c0392b;padding:30px">数据加载失败，请检查网络连接</div>';
 });
 </script>
 </body>
