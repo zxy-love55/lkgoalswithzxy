@@ -7,546 +7,770 @@
 <title>⚽ 坤哥的进球记录簿 · 编辑</title>
 <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#111;color:#eee;font-family:Arial,"Microsoft YaHei",sans-serif}
-header{background:#1b1b1b;padding:20px;text-align:center;border-bottom:3px solid #f5c400}
-header h1{margin:0;color:#f5c400;font-size:25px}
-header a{display:inline-block;margin-top:12px;color:#111;background:#f5c400;padding:9px 18px;border-radius:20px;text-decoration:none;font-weight:bold}
-.main-container{max-width:1000px;margin:25px auto;padding:0 15px}
-.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
-button{border:0;border-radius:7px;padding:9px 14px;cursor:pointer;font-weight:bold}
-.add-btn,.save-btn{background:#f5c400;color:#111}
-.delete-btn{background:#b83232;color:white}
-.cancel-btn{background:#555;color:white}
-.match-card{background:#202020;border:1px solid #383838;border-radius:12px;margin-bottom:16px;padding:16px}
-.match-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.match-head h3{margin:0;color:#f5c400}
-.match-actions{display:flex;gap:7px;flex-wrap:wrap}
-.match-summary{color:#bbb;margin-top:10px}
-.edit-panel{display:none;margin-top:18px;border-top:1px solid #444;padding-top:18px}
-.edit-panel.active{display:block}
-.section-title{color:#f5c400;border-bottom:1px solid #444;padding-bottom:8px;margin:22px 0 12px}
-.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.form-group{display:flex;flex-direction:column;gap:6px}
-.form-group.full{grid-column:1/-1}
-label{font-size:13px;color:#bbb}
-input,select,textarea{width:100%;background:#303030;color:white;border:1px solid #555;border-radius:6px;padding:10px;font-size:14px}
-textarea{min-height:75px;resize:vertical}
-.score-input{font-size:22px;text-align:center;font-weight:bold}
-.team-score{display:grid;grid-template-columns:1fr 90px 1fr;gap:10px;align-items:end}
-.team-score .form-group{text-align:center}
-.penalty-section{display:none;background:#292929;padding:12px;border-radius:8px;margin-top:12px}
-.penalty-section.active{display:block}
-.checkbox-line{display:flex;align-items:center;gap:8px;margin:12px 0;color:#ddd}
-.checkbox-line input{width:auto}
-.goals-section{margin-top:18px}
-.goal-item{display:grid;grid-template-columns:75px 1fr 1fr 100px 120px 38px;gap:8px;margin:8px 0;align-items:center}
-.goal-item input,.goal-item select{min-width:0}
-.goal-item button{background:#a83232;color:white;padding:8px}
-.add-goal-area{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.photo-preview{max-width:180px;max-height:150px;display:block;margin-top:10px;border-radius:8px}
-.toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);background:#f5c400;color:#111;padding:12px 20px;border-radius:8px;display:none;z-index:99;font-weight:bold}
-.jersey-settings{background:#292929;border:1px solid #484848;border-radius:10px;padding:14px;margin-top:16px}
-.jersey-settings h3{color:#f5c400;margin:0 0 14px}
-.jersey-team{padding:12px;background:#202020;border-radius:8px;margin:12px 0}
-.jersey-team-title{font-weight:bold;margin-bottom:10px}
-.jersey-color-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.jersey-color-row input[type=color]{width:58px;height:42px;padding:3px;cursor:pointer}
-.color-value{font-family:monospace;color:#ddd}
-.color-preview{width:35px;height:35px;border-radius:50%;border:2px solid #aaa}
-.color-label{font-size:12px;color:#aaa;margin:12px 0 7px}
-.color-presets,.recent-colors{display:flex;gap:8px;flex-wrap:wrap}
-.color-swatch{width:29px;height:29px;border-radius:50%;border:2px solid #aaa;cursor:pointer;padding:0}
-.recent-color-item{display:flex;align-items:center;gap:3px;background:#383838;border-radius:20px;padding:3px 5px}
-.recent-color-item .color-swatch{width:24px;height:24px}
-.color-delete{background:transparent;color:#bbb;padding:1px 5px;font-size:16px}
-.color-delete:hover{color:#ff7777}
-.empty-recent{font-size:12px;color:#777}
-@media(max-width:650px){
-.form-grid{grid-template-columns:1fr}
-.team-score{grid-template-columns:1fr 65px 1fr}
-.goal-item{grid-template-columns:1fr 1fr}
-.goal-item button{grid-column:auto}
-.match-head{align-items:flex-start;flex-direction:column}
+:root {
+    --yellow:#f5b700;--yellow-dark:#c79100;--black:#1a1a1a;
+    --gray:#f4f4f4;--white:#fff;--text:#1a1a1a;
+    --border:#e0e0e0;--radius:14px;--radius-sm:8px;
+    --font:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--font);background:var(--gray);color:var(--text);min-height:100vh}
+.header{
+    background:var(--black);color:var(--white);padding:16px 20px;
+    position:sticky;top:0;z-index:100;display:flex;align-items:center;
+    justify-content:space-between;flex-wrap:wrap;gap:10px;
+    box-shadow:0 2px 10px rgba(0,0,0,.2)
+}
+.logo{font-size:1.4em;font-weight:700;display:flex;align-items:center;gap:8px}
+.btn{
+    padding:9px 18px;border:none;border-radius:25px;cursor:pointer;
+    font-size:.9em;font-weight:600;font-family:var(--font);
+    transition:.2s;display:inline-flex;align-items:center;gap:5px
+}
+.btn-yellow{background:var(--yellow);color:var(--black)}
+.btn-outline{background:transparent;color:var(--white);border:1.5px solid rgba(255,255,255,.5)}
+.btn-outline:hover{background:rgba(255,255,255,.1)}
+.btn-add{background:var(--yellow);color:var(--black);border-radius:20px;padding:8px 16px;font-size:.85em}
+.btn-danger{background:#d32f2f;color:#fff;padding:6px 12px;font-size:.8em;border-radius:20px;border:none;cursor:pointer}
+.main-container{max-width:900px;margin:0 auto;padding:20px 16px 40px}
+.match-card{
+    background:var(--white);border-radius:var(--radius);padding:18px 20px;
+    margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,.05);
+    border:1px solid var(--border);cursor:pointer;transition:.2s;
+    position:relative;border-left:5px solid transparent
+}
+.match-card:hover{box-shadow:0 4px 16px rgba(0,0,0,.1);border-left-color:var(--yellow)}
+.match-card.active{border-left-color:var(--yellow);background:#fffcf0}
+.match-teams{font-weight:700;font-size:1.15em}
+.match-score{font-weight:900;font-size:1.5em;color:var(--black)}
+.delete-match-btn{
+    position:absolute;top:12px;right:14px;background:#fff;border:1px solid #ddd;
+    color:#c0392b;width:30px;height:30px;border-radius:50%;cursor:pointer;
+    opacity:0;display:flex;align-items:center;justify-content:center;transition:.2s
+}
+.match-card:hover .delete-match-btn{opacity:1}
+.edit-panel{
+    background:var(--white);border-radius:var(--radius);padding:24px 20px;
+    box-shadow:0 4px 20px rgba(0,0,0,.08);border:1px solid var(--border);
+    margin-bottom:14px;display:none
+}
+.edit-panel.visible{display:block}
+.form-row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.form-group{flex:1;min-width:120px}
+.form-group label{font-size:.8em;font-weight:700;color:#555;display:block;margin-bottom:4px}
+.form-group input,.form-group textarea,.form-group select{
+    width:100%;padding:10px 14px;border:1.5px solid var(--border);
+    border-radius:var(--radius-sm);font-family:var(--font);background:#fafafa
+}
+.form-group textarea{resize:vertical;min-height:60px}
+.score-input{width:70px!important;text-align:center;font-size:1.3em!important;font-weight:700!important}
+.penalty-section{background:#f9f9f9;border-radius:var(--radius-sm);padding:12px;margin-top:12px;border:1px solid var(--border)}
+.penalty-section label{font-size:.85em;font-weight:700}
+.penalty-input{width:60px!important;text-align:center;font-weight:700}
+.goals-section{margin-top:16px;padding-top:16px;border-top:1px dashed var(--border)}
+.goal-item{
+    display:flex;align-items:center;gap:8px;padding:8px 12px;
+    background:#fafafa;border-radius:var(--radius-sm);margin-bottom:6px;
+    border:1px solid #eee;flex-wrap:wrap
+}
+.goal-team-badge{
+    width:28px;height:28px;border-radius:50%;font-weight:900;
+    font-size:.75em;color:#fff;display:flex;align-items:center;justify-content:center
+}
+.goal-team-A{background:#d32f2f}.goal-team-B{background:#1976d2}
+.goal-item input,.goal-item select{padding:6px 10px;border:1px solid #e0e0e0;border-radius:14px;font-family:var(--font)}
+.goal-player{flex:1;min-width:90px}
+.goal-number{width:55px;text-align:center}
+.goal-minute{width:78px;text-align:center;font-weight:600}
+.goal-type{width:90px}
+.edit-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px;padding-top:16px;border-top:1px solid var(--border)}
+.toast{
+    position:fixed;top:20px;left:50%;transform:translateX(-50%);
+    background:var(--black);color:var(--yellow);padding:12px 24px;
+    border-radius:30px;font-weight:600;z-index:999;opacity:0;
+    transition:.3s;white-space:nowrap;pointer-events:none
+}
+.toast.show{opacity:1}
+.checkbox-label{display:flex;align-items:center;gap:8px;cursor:pointer}
+
+/* 照片上传 */
+.photo-upload-area{margin-top:8px}
+.photo-upload-area .preview-container{margin-top:10px;display:flex;align-items:flex-start;gap:10px}
+.photo-upload-area img{max-width:200px;max-height:150px;border-radius:8px;border:1px solid #ddd;object-fit:cover}
+.photo-upload-area .remove-photo-btn{
+    background:#d32f2f;color:#fff;border:none;border-radius:50%;
+    width:28px;height:28px;font-size:.8em;cursor:pointer;
+    display:flex;align-items:center;justify-content:center
+}
+.add-photo-btn{
+    background:#f0f0f0;border:1px dashed #aaa;border-radius:8px;
+    padding:6px 14px;font-size:.85em;cursor:pointer;
+    transition:.2s;display:inline-flex;align-items:center;gap:5px
+}
+.add-photo-btn:hover{background:#e8e8e8}
+
+/* 添加进球区域 */
+.add-goal-area{
+    background:#f9f9f9;border-radius:12px;padding:12px 14px;margin-top:12px;
+    display:flex;flex-wrap:wrap;gap:10px;align-items:center;border:1px dashed var(--border)
+}
+.add-goal-area select,.add-goal-area input{
+    padding:8px 12px;border-radius:20px;border:1.5px solid #ddd;
+    background:#fff;font-size:.9em;font-family:var(--font)
+}
+.add-goal-area select:focus,.add-goal-area input:focus{outline:none;border-color:var(--yellow)}
+.add-goal-area .team-select{width:90px}
+.add-goal-area .number-input{width:65px;text-align:center}
+.add-goal-area .player-input{flex:1;min-width:120px}
+.add-goal-area .minute-input{width:90px;text-align:center}
+.add-goal-area .type-select{width:100px}
+.add-goal-area .add-btn{
+    background:var(--yellow);color:var(--black);border:none;
+    padding:8px 18px;border-radius:20px;font-weight:700;
+    cursor:pointer;font-family:var(--font);font-size:.9em
+}
+.add-goal-area .add-btn:hover{background:var(--yellow-dark)}
+
+/* 比赛制度 */
+.period-settings{
+    background:#fffcf0;border:1px solid #f0dfaa;
+    padding:14px;border-radius:10px;margin:12px 0
+}
+.period-settings-title{font-weight:700;font-size:.9em;margin-bottom:10px}
+.period-hint{font-size:.78em;color:#888;margin-top:6px;line-height:1.6}
+
+/* 进球列表提示 */
+.goal-list-hint{font-size:.78em;color:#888;margin:8px 0}
+@media(max-width:500px){
+    .edit-panel{padding:18px 13px}
+    .goal-item{gap:5px;padding:8px}
+    .goal-player{min-width:75px}
 }
 </style>
 </head>
+
 <body>
-<header>
-<h1>⚽ 坤哥的进球记录簿 · 编辑</h1>
-<a href="show.html">查看展示页</a>
-</header>
+<div class="toast" id="toast"></div>
+
+<div class="header">
+    <div class="logo"><span>⚽</span> 坤哥的进球记录簿 · 编辑</div>
+    <div>
+        <button class="btn btn-outline" onclick="window.open('show.html','_blank')">👁 查看展示页</button>
+    </div>
+</div>
 
 <div class="main-container">
-<div class="topbar">
-<h2>比赛管理 <span id="matchCount">0</span></h2>
-<button class="add-btn" onclick="addMatch()">＋ 新增比赛</button>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:10px;flex-wrap:wrap">
+        <h2>📅 比赛列表 <span id="matchCount" style="background:var(--yellow);color:var(--black);padding:4px 12px;border-radius:20px;font-size:.8em">0 场</span></h2>
+        <button class="btn-add" onclick="addMatch()">＋ 添加比赛</button>
+    </div>
+    <div id="matchList">加载中…</div>
 </div>
-<div id="matchList">正在加载比赛数据……</div>
-</div>
-<div class="toast" id="toast"></div>
 
 <script>
 const firebaseConfig={
- apiKey:"AIzaSyCU_Gt0SqS70SSwp2Qgyybx0Xv3mPasS7c",
- authDomain:"lkgoals.firebaseapp.com",
- databaseURL:"https://lkgoals-default-rtdb.firebaseio.com",
- projectId:"lkgoals",
- storageBucket:"lkgoals.firebasestorage.app",
- messagingSenderId:"244388763214",
- appId:"1:244388763214:web:ab648bf94463b45344151f"
+    apiKey:"AIzaSyCU_Gt0SqS70SSwp2Qgyybx0Xv3mPasS7c",
+    authDomain:"lkgoals.firebaseapp.com",
+    databaseURL:"https://lkgoals-default-rtdb.firebaseio.com",
+    projectId:"lkgoals",
+    storageBucket:"lkgoals.firebasestorage.app",
+    messagingSenderId:"244388763214",
+    appId:"1:244388763214:web:ab648bf94463b45344151f"
 };
+
 firebase.initializeApp(firebaseConfig);
-const db=firebase.database();
-const matchesRef=db.ref("matches");
+const database=firebase.database();
+const matchesRef=database.ref('matches');
 
-const DEFAULT_A_COLOR="#D32F2F";
-const DEFAULT_B_COLOR="#1976D2";
-const COMMON_JERSEY_COLORS=[
- "#D32F2F","#1976D2","#FFFFFF","#222222",
- "#F5B700","#2E8B57","#FF8C00","#8E44AD",
- "#00A6A6","#FF69B4","#808080","#8B4513"
-];
-let matches={};
-let activeMatchId=null;
-let activeGoals=[];
-let activePhoto="";
-let toastTimer=null;
-
-function escapeHtml(value){
- return String(value??"").replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- }[c]));
-}
-function validColor(value,fallback){
- return /^#[0-9a-fA-F]{6}$/.test(String(value||""))?value:fallback;
-}
-function showToast(message){
- const el=document.getElementById("toast");
- el.textContent=message;
- el.style.display="block";
- clearTimeout(toastTimer);
- toastTimer=setTimeout(()=>el.style.display="none",2400);
-}
-function parseGoalMinute(value){
- const text=String(value??"").trim();
- const match=text.match(/^(\d+)(?:\+(\d+))?$/);
- if(!match)return null;
- return {base:Number(match[1]),extra:Number(match[2]||0)};
-}
-function goalSortValue(value){
- const parsed=parseGoalMinute(value);
- return parsed?parsed.base+parsed.extra/1000:999999;
-}
-function sortGoals(goals){
- return (goals||[]).map((g,i)=>({g,i})).sort((a,b)=>
- goalSortValue(a.g.minute)-goalSortValue(b.g.minute)
- ).map(x=>x.g);
-}
-function getRecentColors(team){
- try{
-  const data=JSON.parse(localStorage.getItem("jerseyColors_"+team)||"[]");
-  return Array.isArray(data)?data.filter(c=>/^#[0-9a-fA-F]{6}$/.test(c)): [];
- }catch(e){return []}
-}
-function saveRecentColor(team,color){
- color=validColor(color,"");
- if(!color)return;
- let colors=getRecentColors(team).filter(c=>c.toLowerCase()!==color.toLowerCase());
- colors.unshift(color);
- localStorage.setItem("jerseyColors_"+team,JSON.stringify(colors.slice(0,16)));
- renderRecentColors(team);
-}
-function removeRecentColor(team,color){
- const colors=getRecentColors(team).filter(c=>c.toLowerCase()!==color.toLowerCase());
- localStorage.setItem("jerseyColors_"+team,JSON.stringify(colors));
- renderRecentColors(team);
-}
-function setJerseyColor(team,color,remember=true){
- const input=document.getElementById(team==="A"?"editTeamAColor":"editTeamBColor");
- if(!input)return;
- color=validColor(color,team==="A"?DEFAULT_A_COLOR:DEFAULT_B_COLOR);
- input.value=color;
- updateColorPreview(team);
- if(remember)saveRecentColor(team,color);
-}
-function updateColorPreview(team){
- const input=document.getElementById(team==="A"?"editTeamAColor":"editTeamBColor");
- if(!input)return;
- const color=input.value;
- const text=document.getElementById("team"+team+"ColorText");
- const preview=document.getElementById("team"+team+"ColorPreview");
- if(text)text.textContent=color.toUpperCase();
- if(preview)preview.style.background=color;
-}
-function renderColorPresets(team){
- const container=document.getElementById("team"+team+"Presets");
- if(!container)return;
- container.innerHTML=COMMON_JERSEY_COLORS.map(color=>
-  `<button type="button" class="color-swatch" title="${color}" style="background:${color}" onclick="setJerseyColor('${team}','${color}')"></button>`
- ).join("");
-}
-function renderRecentColors(team){
- const container=document.getElementById("team"+team+"Recent");
- if(!container)return;
- const colors=getRecentColors(team);
- if(!colors.length){
-  container.innerHTML='<span class="empty-recent">暂时没有使用记录，选择颜色后会自动保存</span>';
-  return;
- }
- container.innerHTML=colors.map(color=>
-  `<span class="recent-color-item">
-   <button type="button" class="color-swatch" title="${color}" style="background:${color}" onclick="setJerseyColor('${team}','${color}')"></button>
-   <button type="button" class="color-delete" title="删除这条颜色记录" onclick="removeRecentColor('${team}','${color}')">×</button>
-  </span>`
- ).join("");
-}
-function initJerseyColors(panel,match={}){
- const colorA=validColor(match.teamAColor,DEFAULT_A_COLOR);
- const colorB=validColor(match.teamBColor,DEFAULT_B_COLOR);
- panel.querySelector("#editTeamAColor").value=colorA;
- panel.querySelector("#editTeamBColor").value=colorB;
- ["A","B"].forEach(team=>{
-  const input=panel.querySelector("#editTeam"+team+"Color");
-  input.addEventListener("input",()=>updateColorPreview(team));
-  input.addEventListener("change",()=>{
-   updateColorPreview(team);
-   saveRecentColor(team,input.value);
-  });
-  renderColorPresets(team);
-  renderRecentColors(team);
-  updateColorPreview(team);
- });
-}
+let matchesArray=[];
+let editingKey=null;
+let editPanel=null;
 
 function createEditPanelHTML(){
- return `
- <div class="edit-panel" id="editPanel">
-  <div class="form-grid">
-   <div class="form-group"><label>比赛日期</label><input type="date" id="editDate"></div>
-   <div class="form-group"><label>比赛时间</label><input type="time" id="editTime"></div>
-   <div class="form-group"><label>比赛地点</label><input id="editLocation" placeholder="比赛地点"></div>
-   <div class="form-group"><label>备注</label><input id="editNotes" placeholder="比赛备注"></div>
-  </div>
+return `
+<div class="edit-panel" id="editPanelActive">
+    <h3>✏️ 编辑比赛</h3>
 
-  <h3 class="section-title">⚽ 比赛双方与比分</h3>
-  <div class="team-score">
-   <div class="form-group"><label>主队名称</label><input id="editTeamA" placeholder="主队"></div>
-   <div class="form-group"><label>主队比分</label><input id="editScoreA" class="score-input" type="number" min="0" value="0"></div>
-   <div class="form-group"><label>客队名称</label><input id="editTeamB" placeholder="客队"></div>
-  </div>
-  <div class="form-grid" style="margin-top:12px">
-   <div class="form-group"><label>客队比分</label><input id="editScoreB" class="score-input" type="number" min="0" value="0"></div>
-   <div class="form-group"><label>我的队伍</label>
-    <select id="editMyTeam"><option value="A">主队</option><option value="B">客队</option></select>
-   </div>
-  </div>
-
-  <div class="jersey-settings">
-   <h3>👕 球衣颜色设置</h3>
-   <div class="jersey-team">
-    <div class="jersey-team-title">主队球衣颜色</div>
-    <div class="jersey-color-row">
-     <input type="color" id="editTeamAColor" value="#D32F2F">
-     <span class="color-preview" id="teamAColorPreview"></span>
-     <span class="color-value" id="teamAColorText">#D32F2F</span>
+    <div class="form-row">
+        <div class="form-group"><label>📅 日期</label><input type="date" id="editDate"></div>
+        <div class="form-group" style="max-width:130px"><label>⏰ 开球时间</label><input type="time" id="editTime"></div>
+        <div class="form-group"><label>📍 地点</label><input type="text" id="editLocation" placeholder="如：奥体中心"></div>
+        <div class="form-group"><label>📝 备注</label><input type="text" id="editNotes" placeholder="友谊赛/联赛"></div>
     </div>
-    <div class="color-label">常用颜色</div>
-    <div class="color-presets" id="teamAPresets"></div>
-    <div class="color-label">最近使用（点击颜色可复用，点击 × 可删除记录）</div>
-    <div class="recent-colors" id="teamARecent"></div>
-   </div>
-   <div class="jersey-team">
-    <div class="jersey-team-title">客队球衣颜色</div>
-    <div class="jersey-color-row">
-     <input type="color" id="editTeamBColor" value="#1976D2">
-     <span class="color-preview" id="teamBColorPreview"></span>
-     <span class="color-value" id="teamBColorText">#1976D2</span>
+
+    <div class="form-row">
+        <div class="form-group"><label>🏠 主队</label><input type="text" id="editTeamA" placeholder="主队名称"></div>
+        <div style="display:flex;align-items:center;gap:8px">
+            <input type="number" id="editScoreA" class="score-input" value="0" min="0">
+            <span style="font-size:1.5em;font-weight:900">:</span>
+            <input type="number" id="editScoreB" class="score-input" value="0" min="0">
+        </div>
+        <div class="form-group"><label>✈️ 客队</label><input type="text" id="editTeamB" placeholder="客队名称"></div>
     </div>
-    <div class="color-label">常用颜色</div>
-    <div class="color-presets" id="teamBPresets"></div>
-    <div class="color-label">最近使用（点击颜色可复用，点击 × 可删除记录）</div>
-    <div class="recent-colors" id="teamBRecent"></div>
-   </div>
-  </div>
 
-  <h3 class="section-title">🥅 点球大战</h3>
-  <label class="checkbox-line"><input type="checkbox" id="editPenaltyEnabled" onchange="togglePenaltyInputs()"> 是否进行点球大战</label>
-  <div class="penalty-section" id="penaltyInputs">
-   <div class="form-grid">
-    <div class="form-group"><label>主队点球得分</label><input type="number" id="editPenaltyA" min="0" value="0"></div>
-    <div class="form-group"><label>客队点球得分</label><input type="number" id="editPenaltyB" min="0" value="0"></div>
-   </div>
-  </div>
+    <div id="penaltySection" class="penalty-section" style="display:none">
+        <div class="checkbox-label">
+            <input type="checkbox" id="editPenaltyShootout" onchange="togglePenaltyInputs()">
+            <label for="editPenaltyShootout">🥅 点球大战</label>
+        </div>
+        <div id="penaltyInputs" style="display:none;margin-top:10px">
+            <div class="form-row">
+                <div class="form-group" style="max-width:120px">
+                    <label>主队点球</label>
+                    <input type="number" id="editPenaltyA" class="penalty-input" value="0" min="0">
+                </div>
+                <div class="form-group" style="max-width:120px">
+                    <label>客队点球</label>
+                    <input type="number" id="editPenaltyB" class="penalty-input" value="0" min="0">
+                </div>
+            </div>
+        </div>
+    </div>
 
-  <h3 class="section-title">📔 比赛日记</h3>
-  <div class="form-group"><label>比赛日记内容</label><textarea id="editDiary" placeholder="记录这场比赛的过程、感受和精彩瞬间……"></textarea></div>
+    <div class="form-row">
+        <div class="form-group">
+            <label>👤 我所在的队伍</label>
+            <select id="editMyTeam">
+                <option value="A">🏠 主队</option>
+                <option value="B">✈️ 客队</option>
+            </select>
+        </div>
+    </div>
 
-  <h3 class="section-title">📷 比赛照片</h3>
-  <div class="form-group">
-   <label>选择照片（单张，最大5MB）</label>
-   <input type="file" id="editPhoto" accept="image/*" onchange="handlePhotoSelect(event)">
-   <img id="photoPreview" class="photo-preview" style="display:none">
-   <button type="button" class="cancel-btn" style="margin-top:8px;width:max-content" onclick="clearPhoto()">删除当前照片</button>
-  </div>
+    <div class="form-group" style="margin-bottom:12px">
+        <label>📝 比赛日记</label>
+        <textarea id="editDiary" rows="3" placeholder="记录本场比赛的精彩瞬间…"></textarea>
+    </div>
 
-  <h3 class="section-title">⚽ 进球记录</h3>
-  <div class="form-grid">
-   <div class="form-group"><label>比赛节数</label>
-    <select id="editPeriodCount">
-     <option value="2">两节制</option><option value="3">三节制</option><option value="4">四节制</option>
-    </select>
-   </div>
-   <div class="form-group"><label>每节比赛分钟数</label><input type="number" id="editPeriodMinutes" min="1" value="45"></div>
-  </div>
-  <div style="font-size:12px;color:#aaa;margin:8px 0">进球时间支持 12、45、60，也支持 45+3、90+2 等补时格式。</div>
-  <div id="goalsList"></div>
-  <div class="add-goal-area">
-   <button type="button" class="add-btn" onclick="addGoal()">＋ 添加进球</button>
-  </div>
-  <div style="display:flex;gap:10px;margin-top:22px;flex-wrap:wrap">
-   <button class="save-btn" onclick="saveMatch()">保存比赛</button>
-   <button class="cancel-btn" onclick="closeEdit()">取消</button>
-  </div>
- </div>`;
+    <div class="photo-upload-area">
+        <label style="font-size:.8em;font-weight:700;color:#555;display:block;margin-bottom:4px">📷 比赛照片</label>
+        <div id="photoPreview" class="preview-container" style="display:none"></div>
+        <button type="button" class="add-photo-btn" onclick="triggerPhotoUpload()">📷 添加照片</button>
+        <input type="file" id="photoFileInput" accept="image/*" style="display:none" onchange="handlePhotoSelect(event)">
+    </div>
+
+    <div class="goals-section">
+        <h4>⚽ 进球记录与比赛时间轴设置</h4>
+
+        <div class="period-settings">
+            <div class="period-settings-title">🏟️ 比赛制度设置</div>
+            <div class="form-row" style="margin-bottom:0">
+                <div class="form-group">
+                    <label>比赛节数</label>
+                    <select id="editPeriodCount">
+                        <option value="2">两节制</option>
+                        <option value="3">三节制</option>
+                        <option value="4">四节制</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>每节比赛分钟数</label>
+                    <input type="number" id="editPeriodMinutes" value="45" min="1" max="120">
+                </div>
+            </div>
+            <div class="period-hint" id="periodHint">当前设置：两节制，每节45分钟，比赛总时长90分钟。时间轴自动生成45′、90′节点。</div>
+        </div>
+
+        <div class="goal-list-hint">可以直接编辑已有进球。时间支持 12、45、45+3、90+2 等格式。</div>
+        <div id="goalsList"></div>
+
+        <div class="add-goal-area">
+            <select id="newGoalTeam" class="team-select">
+                <option value="A">🏠 主队</option>
+                <option value="B">✈️ 客队</option>
+            </select>
+            <input type="text" id="newGoalNumber" class="number-input" placeholder="号码">
+            <input type="text" id="newGoalPlayer" class="player-input" placeholder="球员姓名">
+            <input type="text" id="newGoalMinute" class="minute-input" value="1" placeholder="时间如45+3">
+            <select id="newGoalType" class="type-select">
+                <option value="normal">⚽ 普通</option>
+                <option value="penalty">🥅 点球</option>
+            </select>
+            <button class="add-btn" onclick="addGoal()">＋ 添加</button>
+        </div>
+    </div>
+
+    <div class="edit-actions">
+        <button class="btn btn-yellow" onclick="saveMatch()">💾 保存修改</button>
+        <button class="btn btn-outline" style="color:#c0392b;border-color:#e0d0d0" onclick="cancelEdit()">取消</button>
+    </div>
+</div>`;
+}
+
+// 比赛时间解析：45+3 => 基准45，补时3
+function parseGoalMinute(value){
+    const match=String(value??'').trim().match(/^(\d+)(?:\+(\d+))?$/);
+    if(!match)return null;
+    const base=parseInt(match[1],10);
+    const extra=parseInt(match[2]||'0',10);
+    if(base<1)return null;
+    return {base,extra,total:base+extra};
+}
+
+function goalSortValue(value){
+    const parsed=parseGoalMinute(value);
+    if(!parsed)return Number.MAX_SAFE_INTEGER;
+    return parsed.base+(parsed.extra/1000);
+}
+
+function sortGoals(goals){
+    return [...goals].sort((a,b)=>goalSortValue(a.minute)-goalSortValue(b.minute));
+}
+
+function updatePeriodHint(panel){
+    if(!panel)return;
+    const count=parseInt(panel.querySelector('#editPeriodCount').value)||2;
+    const minutes=parseInt(panel.querySelector('#editPeriodMinutes').value)||45;
+    const total=count*minutes;
+    const hint=panel.querySelector('#periodHint');
+    const nodes=Array.from({length:count},(_,i)=>(i+1)*minutes+"′").join('、');
+    hint.textContent=`当前设置：${count}节制，每节${minutes}分钟，比赛总时长${total}分钟。时间轴节点：${nodes}。`;
+}
+
+function triggerPhotoUpload(){
+    const panel=getActivePanel();
+    if(panel)panel.querySelector('#photoFileInput').click();
+}
+
+function handlePhotoSelect(event){
+    const file=event.target.files[0];
+    if(!file)return;
+    if(file.size>5*1024*1024){
+        showToast('图片不能超过5MB');
+        event.target.value='';
+        return;
+    }
+    if(!file.type.startsWith('image/')){
+        showToast('请选择图片文件');
+        return;
+    }
+    const reader=new FileReader();
+    reader.onload=function(e){
+        const panel=getActivePanel();
+        if(!panel)return;
+        panel.dataset.photoDataUrl=e.target.result;
+        showPhotoPreview(panel,e.target.result);
+    };
+    reader.readAsDataURL(file);
+}
+
+function showPhotoPreview(panel,dataUrl){
+    const preview=panel.querySelector('#photoPreview');
+    preview.style.display='flex';
+    preview.innerHTML='';
+    const img=document.createElement('img');
+    img.src=dataUrl;
+    img.alt='比赛照片';
+    const btn=document.createElement('button');
+    btn.className='remove-photo-btn';
+    btn.type='button';
+    btn.textContent='✕';
+    btn.onclick=removePhoto;
+    preview.append(img,btn);
+}
+
+function removePhoto(){
+    const panel=getActivePanel();
+    if(!panel)return;
+    panel.dataset.photoDataUrl='';
+    const preview=panel.querySelector('#photoPreview');
+    preview.style.display='none';
+    preview.innerHTML='';
+    panel.querySelector('#photoFileInput').value='';
+}
+
+matchesRef.on('value',snapshot=>{
+    const val=snapshot.val();
+    matchesArray=[];
+    if(val){
+        Object.keys(val).forEach(key=>{
+            matchesArray.push({key,...val[key]});
+        });
+    }
+    renderMatchList();
+    if(editingKey&&!matchesArray.find(m=>m.key===editingKey)){
+        cancelEdit();
+    }
+},error=>{
+    showToast('❌ 数据加载失败：'+error.message);
+});
+
+function getEditingMatch(){
+    return matchesArray.find(m=>m.key===editingKey);
 }
 
 function renderMatchList(){
- const container=document.getElementById("matchList");
- const entries=Object.entries(matches).sort((a,b)=>(b[1].date||"").localeCompare(a[1].date||""));
- document.getElementById("matchCount").textContent=entries.length;
- if(!entries.length){
-  container.innerHTML='<div class="match-card">还没有比赛记录，点击“新增比赛”开始记录。</div>';
-  return;
- }
- container.innerHTML=entries.map(([id,m])=>`
-  <div class="match-card" id="card_${id}">
-   <div class="match-head">
-    <h3>${escapeHtml(m.teamA||"主队")} ${Number(m.scoreA||0)} : ${Number(m.scoreB||0)} ${escapeHtml(m.teamB||"客队")}</h3>
-    <div class="match-actions">
-     <button class="add-btn" onclick="editMatch('${id}')">编辑</button>
-     <button class="delete-btn" onclick="deleteMatch('${id}')">删除</button>
-    </div>
-   </div>
-   <div class="match-summary">${escapeHtml(m.date||"未填写日期")}　${escapeHtml(m.location||"")}</div>
-  </div>`).join("");
+    const container=document.getElementById('matchList');
+    const sorted=[...matchesArray].sort((a,b)=>new Date(b.date)-new Date(a.date));
+    document.getElementById('matchCount').textContent=sorted.length+' 场';
+
+    let activePanelElement=editPanel;
+    if(activePanelElement&&activePanelElement.parentNode){
+        activePanelElement.remove();
+    }
+
+    if(sorted.length===0){
+        container.innerHTML='<div style="text-align:center;color:#aaa;padding:40px">暂无比赛，点击上方添加</div>';
+        editPanel=null;
+        return;
+    }
+
+    container.innerHTML=sorted.map(m=>{
+        let scoreDisplay=`${m.scoreA??0} : ${m.scoreB??0}`;
+        if(m.penaltyShootout&&Number(m.scoreA)===Number(m.scoreB)){
+            scoreDisplay=`(${m.penaltyA||0}) ${m.scoreA||0} : ${m.scoreB||0} (${m.penaltyB||0})`;
+        }
+        const goals=(m.goals||[]).map(g=>(g.number?g.number+'. ':'')+(g.player||'未知球员')+' '+g.minute+"'").join(' · ');
+        return `
+        <div class="match-card ${m.key===editingKey?'active':''}" data-key="${m.key}" onclick="editMatch('${m.key}',this)">
+            <button class="delete-match-btn" onclick="event.stopPropagation();deleteMatch('${m.key}')">🗑</button>
+            <div style="display:flex;justify-content:space-between;gap:8px">
+                <span style="font-size:.8em;color:#777">📅 ${m.date||'未设置'}${m.time?' ⏰ '+m.time:''}</span>
+                ${m.notes?`<span style="font-size:.7em;background:#f5b700;color:#000;padding:2px 10px;border-radius:12px">${m.notes}</span>`:''}
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+                <span class="match-teams">🏠 ${m.teamA||'?'} vs ✈️ ${m.teamB||'?'}</span>
+                <span class="match-score">${scoreDisplay}</span>
+            </div>
+            <div style="font-size:.8em;color:#777;margin-top:4px">
+                ${m.location?'📍 '+m.location+' ':''}
+                ${m.myTeam?`👤 我：${m.myTeam==='A'?'主队':'客队'} `:'👤 未设置 '}
+                ⚽ ${goals||'无进球'}
+            </div>
+        </div>`;
+    }).join('');
+
+    if(activePanelElement&&editingKey){
+        const target=container.querySelector(`.match-card[data-key="${editingKey}"]`);
+        if(target){
+            target.insertAdjacentElement('afterend',activePanelElement);
+            activePanelElement.style.display='block';
+            editPanel=activePanelElement;
+        }else{
+            editPanel=null;
+        }
+    }
 }
 
-matchesRef.on("value",snapshot=>{
- matches=snapshot.val()||{};
- renderMatchList();
+function editMatch(key,cardElement){
+    const m=matchesArray.find(x=>x.key===key);
+    if(!m)return;
+
+    if(editPanel)editPanel.remove();
+    editingKey=key;
+
+    const temp=document.createElement('div');
+    temp.innerHTML=createEditPanelHTML();
+    const panel=temp.firstElementChild;
+    cardElement.insertAdjacentElement('afterend',panel);
+    panel.style.display='block';
+    editPanel=panel;
+
+    fillFormData(panel,m);
+
+    document.querySelectorAll('.match-card').forEach(c=>c.classList.remove('active'));
+    cardElement.classList.add('active');
+
+    panel.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function fillFormData(panel,m){
+    panel.querySelector('#editDate').value=m.date||'';
+    panel.querySelector('#editTime').value=m.time||'';
+    panel.querySelector('#editLocation').value=m.location||'';
+    panel.querySelector('#editNotes').value=m.notes||'';
+    panel.querySelector('#editTeamA').value=m.teamA||'';
+    panel.querySelector('#editTeamB').value=m.teamB||'';
+    panel.querySelector('#editScoreA').value=m.scoreA??0;
+    panel.querySelector('#editScoreB').value=m.scoreB??0;
+    panel.querySelector('#editMyTeam').value=m.myTeam||'A';
+    panel.querySelector('#editDiary').value=m.diary||'';
+
+    panel.querySelector('#editPeriodCount').value=String(m.periodCount||2);
+    panel.querySelector('#editPeriodMinutes').value=m.periodMinutes||45;
+    updatePeriodHint(panel);
+
+    const isDraw=Number(m.scoreA||0)===Number(m.scoreB||0);
+    panel.querySelector('#penaltySection').style.display=isDraw?'block':'none';
+    panel.querySelector('#editPenaltyShootout').checked=!!m.penaltyShootout;
+    panel.querySelector('#editPenaltyA').value=m.penaltyA||0;
+    panel.querySelector('#editPenaltyB').value=m.penaltyB||0;
+    panel.querySelector('#penaltyInputs').style.display=m.penaltyShootout?'block':'none';
+
+    panel.dataset.photoDataUrl=m.imgUrl||'';
+    if(m.imgUrl)showPhotoPreview(panel,m.imgUrl);
+    else{
+        panel.querySelector('#photoPreview').style.display='none';
+        panel.querySelector('#photoPreview').innerHTML='';
+    }
+
+    renderGoals(panel,m);
+}
+
+function getActivePanel(){return editPanel}
+
+function togglePenaltyInputs(){
+    const panel=getActivePanel();
+    if(!panel)return;
+    panel.querySelector('#penaltyInputs').style.display=
+        panel.querySelector('#editPenaltyShootout').checked?'block':'none';
+}
+
+function cancelEdit(){
+    if(editPanel)editPanel.remove();
+    editPanel=null;
+    editingKey=null;
+    document.querySelectorAll('.match-card').forEach(c=>c.classList.remove('active'));
+}
+
+function saveMatch(){
+    if(!editingKey)return;
+    const panel=getActivePanel();
+    if(!panel)return;
+
+    const periodCount=parseInt(panel.querySelector('#editPeriodCount').value);
+    const periodMinutes=parseInt(panel.querySelector('#editPeriodMinutes').value);
+
+    if(!Number.isInteger(periodCount)||periodCount<1||periodCount>4){
+        showToast('请选择正确的比赛节数');
+        return;
+    }
+    if(!Number.isInteger(periodMinutes)||periodMinutes<1||periodMinutes>120){
+        showToast('每节比赛时间须为1至120分钟');
+        return;
+    }
+
+    const scoreA=parseInt(panel.querySelector('#editScoreA').value)||0;
+    const scoreB=parseInt(panel.querySelector('#editScoreB').value)||0;
+    const isDraw=scoreA===scoreB;
+    const penaltyShootout=isDraw&&panel.querySelector('#editPenaltyShootout').checked;
+    const penaltyA=penaltyShootout?(parseInt(panel.querySelector('#editPenaltyA').value)||0):0;
+    const penaltyB=penaltyShootout?(parseInt(panel.querySelector('#editPenaltyB').value)||0):0;
+
+    const matchData={
+        date:panel.querySelector('#editDate').value,
+        time:panel.querySelector('#editTime').value,
+        location:panel.querySelector('#editLocation').value.trim(),
+        notes:panel.querySelector('#editNotes').value.trim(),
+        teamA:panel.querySelector('#editTeamA').value.trim()||'主队',
+        teamB:panel.querySelector('#editTeamB').value.trim()||'客队',
+        scoreA,scoreB,
+        penaltyShootout,penaltyA,penaltyB,
+        myTeam:panel.querySelector('#editMyTeam').value,
+        diary:panel.querySelector('#editDiary').value.trim(),
+        imgUrl:panel.dataset.photoDataUrl||'',
+        periodCount,
+        periodMinutes,
+        goals:getEditingMatch()?.goals||[]
+    };
+
+    matchesRef.child(editingKey).update(matchData)
+        .then(()=>showToast('✅ 已保存并同步'))
+        .catch(err=>showToast('❌ 保存失败：'+err.message));
+}
+
+function addMatch(){
+    const now=new Date();
+    const localDate=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().split('T')[0];
+
+    const newMatch={
+        date:localDate,time:'',teamA:'主队',teamB:'客队',
+        scoreA:0,scoreB:0,penaltyShootout:false,
+        penaltyA:0,penaltyB:0,myTeam:'A',
+        location:'',notes:'',diary:'',imgUrl:'',
+        periodCount:2,periodMinutes:45,goals:[]
+    };
+
+    matchesRef.push(newMatch)
+        .then(ref=>{
+            const newKey=ref.key;
+            const findCard=()=>{
+                const card=document.querySelector(`.match-card[data-key="${newKey}"]`);
+                if(card)editMatch(newKey,card);
+                else setTimeout(findCard,100);
+            };
+            findCard();
+        })
+        .catch(err=>showToast('❌ 添加失败：'+err.message));
+}
+
+function deleteMatch(key){
+    if(!confirm('确定删除这场比赛吗？'))return;
+    matchesRef.child(key).remove()
+        .then(()=>{
+            if(editingKey===key)cancelEdit();
+            showToast('🗑 已删除');
+        })
+        .catch(err=>showToast('❌ 删除失败：'+err.message));
+}
+
+function renderGoals(panel,match){
+    const container=panel.querySelector('#goalsList');
+    const goals=match?.goals||[];
+
+    if(!goals.length){
+        container.innerHTML='<div style="color:#aaa;padding:8px">暂无进球记录</div>';
+        return;
+    }
+
+    const sorted=goals.map((g,index)=>({g,index}))
+        .sort((a,b)=>goalSortValue(a.g.minute)-goalSortValue(b.g.minute));
+
+    container.innerHTML=sorted.map(({g,index})=>`
+        <div class="goal-item">
+            <span class="goal-team-badge goal-team-${g.team==='B'?'B':'A'}">${g.team==='A'?'主':'客'}</span>
+            <input class="goal-number" value="${escapeAttribute(g.number||'')}" placeholder="号码"
+                onchange="updateGoal(${index},'number',this.value)">
+            <input class="goal-player" value="${escapeAttribute(g.player||'')}" placeholder="球员姓名"
+                onchange="updateGoal(${index},'player',this.value)">
+            <input class="goal-minute" value="${escapeAttribute(g.minute??'')}" placeholder="时间"
+                onchange="updateGoal(${index},'minute',this.value)">
+            <select class="goal-type" onchange="updateGoal(${index},'goalType',this.value)">
+                <option value="normal" ${g.goalType!=='penalty'?'selected':''}>普通</option>
+                <option value="penalty" ${g.goalType==='penalty'?'selected':''}>点球</option>
+            </select>
+            <button class="btn-danger" onclick="removeGoal(${index})">✕</button>
+        </div>
+    `).join('');
+}
+
+function escapeAttribute(value){
+    return String(value).replace(/[&<>"']/g,ch=>({
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    })[ch]);
+}
+
+function updateGoal(index,field,value){
+    if(!editingKey)return;
+    const match=getEditingMatch();
+    if(!match||!match.goals||!match.goals[index])return;
+
+    if(field==='minute'){
+        const parsed=parseGoalMinute(value);
+        if(!parsed){
+            showToast('时间格式不正确，请输入45或45+3');
+            const panel=getActivePanel();
+            if(panel)renderGoals(panel,match);
+            return;
+        }
+        match.goals[index].minute=String(value).trim();
+    }else if(field==='player'){
+        match.goals[index].player=value.trim();
+    }else if(field==='number'){
+        match.goals[index].number=value.trim();
+    }else if(field==='goalType'){
+        match.goals[index].goalType=value;
+    }
+
+    matchesRef.child(editingKey).child('goals').set(match.goals)
+        .then(()=>{
+            const panel=getActivePanel();
+            if(panel)renderGoals(panel,match);
+        })
+        .catch(err=>showToast('❌ 更新失败：'+err.message));
+}
+
+function removeGoal(index){
+    if(!editingKey)return;
+    const match=getEditingMatch();
+    if(!match||!match.goals)return;
+
+    match.goals.splice(index,1);
+    matchesRef.child(editingKey).child('goals').set(match.goals.length?match.goals:null)
+        .then(()=>{
+            const panel=getActivePanel();
+            if(panel)renderGoals(panel,match);
+            showToast('已删除进球记录');
+        })
+        .catch(err=>showToast('❌ 删除失败：'+err.message));
+}
+
+function addGoal(){
+    if(!editingKey){
+        showToast('请先选择或添加一场比赛');
+        return;
+    }
+
+    const panel=getActivePanel();
+    if(!panel)return;
+
+    const number=panel.querySelector('#newGoalNumber').value.trim();
+    const player=panel.querySelector('#newGoalPlayer').value.trim();
+    const minute=panel.querySelector('#newGoalMinute').value.trim();
+    const parsed=parseGoalMinute(minute);
+
+    if(!player){
+        showToast('请输入球员名');
+        return;
+    }
+    if(!parsed){
+        showToast('时间格式不正确，例如45或45+3');
+        return;
+    }
+
+    const match=getEditingMatch();
+    if(!match)return;
+
+    if(!match.goals)match.goals=[];
+
+    match.goals.push({
+        number,
+        player,
+        minute,
+        team:panel.querySelector('#newGoalTeam').value,
+        goalType:panel.querySelector('#newGoalType').value
+    });
+
+    match.goals=sortGoals(match.goals);
+
+    matchesRef.child(editingKey).child('goals').set(match.goals)
+        .then(()=>{
+            panel.querySelector('#newGoalNumber').value='';
+            panel.querySelector('#newGoalPlayer').value='';
+            panel.querySelector('#newGoalMinute').value='1';
+            renderGoals(panel,match);
+            showToast('⚽ 进球记录已添加');
+        })
+        .catch(err=>showToast('❌ 添加失败：'+err.message));
+}
+
+function showToast(msg){
+    const t=document.getElementById('toast');
+    t.textContent=msg;
+    t.classList.add('show');
+    clearTimeout(showToast.timer);
+    showToast.timer=setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+document.addEventListener('input',function(e){
+    const panel=e.target.closest('.edit-panel');
+    if(!panel)return;
+
+    if(e.target.id==='editScoreA'||e.target.id==='editScoreB'){
+        const scoreA=parseInt(panel.querySelector('#editScoreA').value)||0;
+        const scoreB=parseInt(panel.querySelector('#editScoreB').value)||0;
+        const penaltySection=panel.querySelector('#penaltySection');
+
+        if(scoreA===scoreB){
+            penaltySection.style.display='block';
+        }else{
+            penaltySection.style.display='none';
+            panel.querySelector('#editPenaltyShootout').checked=false;
+            panel.querySelector('#penaltyInputs').style.display='none';
+        }
+    }
 });
 
-function openPanel(id,match){
- activeMatchId=id;
- activeGoals=Array.isArray(match.goals)?match.goals.map(g=>({...g})):[];
- activePhoto=match.imgUrl||"";
- const card=document.getElementById("card_"+id);
- if(!card)return;
- const old=card.querySelector(".edit-panel");
- if(old)old.remove();
- card.insertAdjacentHTML("beforeend",createEditPanelHTML());
- const panel=card.querySelector(".edit-panel");
- panel.classList.add("active");
- const set=(selector,value)=>{const el=panel.querySelector(selector);if(el)el.value=value??""};
- set("#editDate",match.date);
- set("#editTime",match.time);
- set("#editLocation",match.location);
- set("#editNotes",match.notes);
- set("#editTeamA",match.teamA);
- set("#editTeamB",match.teamB);
- set("#editScoreA",match.scoreA??0);
- set("#editScoreB",match.scoreB??0);
- set("#editMyTeam",match.myTeam||"A");
- set("#editPenaltyEnabled",match.penaltyShootout===true?"on":"");
- panel.querySelector("#editPenaltyEnabled").checked=!!match.penaltyShootout;
- set("#editPenaltyA",match.penaltyA??0);
- set("#editPenaltyB",match.penaltyB??0);
- set("#editDiary",match.diary);
- set("#editPeriodCount",match.periodCount||2);
- set("#editPeriodMinutes",match.periodMinutes||45);
- if(activePhoto){
-  panel.querySelector("#photoPreview").src=activePhoto;
-  panel.querySelector("#photoPreview").style.display="block";
- }
- initJerseyColors(panel,match);
- togglePenaltyInputs();
- renderGoals();
-}
-function editMatch(id){
- const match=matches[id];
- if(!match)return;
- const card=document.getElementById("card_"+id);
- if(card&&card.querySelector(".edit-panel")){
-  card.querySelector(".edit-panel").remove();
-  return;
- }
- openPanel(id,match);
-}
-function addMatch(){
- const id="new_"+Date.now();
- matches[id]={
-  date:new Date().toISOString().slice(0,10),
-  time:"",
-  location:"",
-  notes:"",
-  teamA:"主队",
-  teamB:"客队",
-  scoreA:0,
-  scoreB:0,
-  myTeam:"A",
-  teamAColor:DEFAULT_A_COLOR,
-  teamBColor:DEFAULT_B_COLOR,
-  penaltyShootout:false,
-  penaltyA:0,
-  penaltyB:0,
-  diary:"",
-  imgUrl:"",
-  periodCount:2,
-  periodMinutes:45,
-  goals:[]
- };
- const container=document.getElementById("matchList");
- const card=document.createElement("div");
- card.className="match-card";
- card.id="card_"+id;
- card.innerHTML='<div class="match-head"><h3>新增比赛</h3></div>';
- container.prepend(card);
- openPanel(id,matches[id]);
-}
-function getPanel(){
- if(!activeMatchId)return null;
- return document.querySelector("#card_"+activeMatchId+" .edit-panel");
-}
-function closeEdit(){
- const panel=getPanel();
- if(panel)panel.remove();
- activeMatchId=null;
- activeGoals=[];
- activePhoto="";
-}
-function togglePenaltyInputs(){
- const checkbox=document.getElementById("editPenaltyEnabled");
- const box=document.getElementById("penaltyInputs");
- if(box&&checkbox)box.classList.toggle("active",checkbox.checked);
-}
-function renderGoals(){
- const panel=getPanel();
- if(!panel)return;
- const list=panel.querySelector("#goalsList");
- const sorted=activeGoals.map((g,i)=>({g,i})).sort((a,b)=>goalSortValue(a.g.minute)-goalSortValue(b.g.minute));
- list.innerHTML=sorted.map(({g,i})=>`
-  <div class="goal-item">
-   <input type="text" placeholder="号码" value="${escapeHtml(g.number||"")}" onchange="updateGoal(${i},'number',this.value)">
-   <input type="text" placeholder="进球球员" value="${escapeHtml(g.player||"")}" onchange="updateGoal(${i},'player',this.value)">
-   <input type="text" placeholder="时间，如45+2" value="${escapeHtml(g.minute||"")}" onchange="updateGoal(${i},'minute',this.value)">
-   <select onchange="updateGoal(${i},'team',this.value)">
-    <option value="A" ${g.team==="A"?"selected":""}>主队</option>
-    <option value="B" ${g.team==="B"?"selected":""}>客队</option>
-   </select>
-   <select onchange="updateGoal(${i},'goalType',this.value)">
-    <option value="普通进球" ${!g.goalType||g.goalType==="普通进球"?"selected":""}>普通进球</option>
-    <option value="点球" ${g.goalType==="点球"?"selected":""}>点球</option>
-    <option value="乌龙球" ${g.goalType==="乌龙球"?"selected":""}>乌龙球</option>
-   </select>
-   <button onclick="removeGoal(${i})">×</button>
-  </div>`).join("");
-}
-function updateGoal(index,key,value){
- if(activeGoals[index])activeGoals[index][key]=value;
-}
-function removeGoal(index){
- activeGoals.splice(index,1);
- renderGoals();
-}
-function addGoal(){
- activeGoals.push({number:"",player:"",minute:"",team:"A",goalType:"普通进球"});
- renderGoals();
-}
-function handlePhotoSelect(event){
- const file=event.target.files&&event.target.files[0];
- if(!file)return;
- if(file.size>5*1024*1024){
-  showToast("照片不能超过5MB");
-  event.target.value="";
-  return;
- }
- const reader=new FileReader();
- reader.onload=e=>{
-  activePhoto=e.target.result;
-  const preview=document.getElementById("photoPreview");
-  preview.src=activePhoto;
-  preview.style.display="block";
- };
- reader.readAsDataURL(file);
-}
-function clearPhoto(){
- activePhoto="";
- const preview=document.getElementById("photoPreview");
- if(preview){preview.src="";preview.style.display="none";}
- const input=document.getElementById("editPhoto");
- if(input)input.value="";
-}
-async function saveMatch(){
- const panel=getPanel();
- if(!panel)return;
- const value=id=>panel.querySelector("#"+id).value;
- const teamA=value("editTeamA").trim();
- const teamB=value("editTeamB").trim();
- if(!teamA||!teamB){showToast("请填写主队和客队名称");return;}
- for(const goal of activeGoals){
-  if(String(goal.minute||"").trim()&&!parseGoalMinute(goal.minute)){
-   showToast("进球时间格式不正确，请使用12或45+2格式");
-   return;
-  }
- }
- const match={
-  date:value("editDate"),
-  time:value("editTime"),
-  location:value("editLocation"),
-  notes:value("editNotes"),
-  teamA,
-  teamB,
-  scoreA:Number(value("editScoreA")||0),
-  scoreB:Number(value("editScoreB")||0),
-  myTeam:value("editMyTeam"),
-  teamAColor:validColor(value("editTeamAColor"),DEFAULT_A_COLOR),
-  teamBColor:validColor(value("editTeamBColor"),DEFAULT_B_COLOR),
-  penaltyShootout:panel.querySelector("#editPenaltyEnabled").checked,
-  penaltyA:Number(value("editPenaltyA")||0),
-  penaltyB:Number(value("editPenaltyB")||0),
-  diary:value("editDiary"),
-  imgUrl:activePhoto,
-  periodCount:Number(value("editPeriodCount")||2),
-  periodMinutes:Number(value("editPeriodMinutes")||45),
-  goals:activeGoals
- };
- try{
-  if(activeMatchId.startsWith("new_")){
-   const newRef=matchesRef.push();
-   await newRef.set(match);
-   delete matches[activeMatchId];
-  }else{
-   await matchesRef.child(activeMatchId).set(match);
-  }
-  showToast("比赛保存成功！");
-  closeEdit();
- }catch(error){
-  console.error(error);
-  showToast("保存失败，请检查网络或Firebase设置");
- }
-}
-async function deleteMatch(id){
- if(!confirm("确定删除这场比赛吗？删除后无法恢复。"))return;
- try{
-  await matchesRef.child(id).remove();
-  showToast("比赛已删除");
- }catch(error){
-  console.error(error);
-  showToast("删除失败");
- }
-}
+document.addEventListener('change',function(e){
+    const panel=e.target.closest('.edit-panel');
+    if(!panel)return;
+
+    if(e.target.id==='editPeriodCount'||e.target.id==='editPeriodMinutes'){
+        updatePeriodHint(panel);
+    }
+});
 </script>
 </body>
 </html>
